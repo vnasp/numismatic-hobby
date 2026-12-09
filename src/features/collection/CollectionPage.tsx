@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AccountMenu } from '../shell/AccountMenu'
 import { PageHeader } from '../shell/PageHeader'
@@ -20,13 +20,13 @@ import { useCollection, type CollectionEntry } from './useCollection'
 import { useToggleFavorite } from './useToggleFavorite'
 import { useDeleteItem } from './useDeleteItem'
 import { ConfirmDialog } from '../shell/ConfirmDialog'
-import { CoinDetail } from './CoinDetail'
 import { CoinCard } from './CoinCard'
 import { CoinGrid, CoinGridItem } from './CoinGrid'
 import { collectionStats } from './collectionStats'
 import { ContinentFilter, SearchBox } from './CollectionFilters'
 
-/** "1 moneda" / "4 monedas": el contador del encabezado se lee, no se abrevia. */
+const CoinDetail = lazy(() => import('./CoinDetail').then((m) => ({ default: m.CoinDetail })))
+
 function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`
 }
@@ -35,15 +35,10 @@ export function CollectionPage() {
   const { data, isLoading, error } = useCollection()
   const toggleFavorite = useToggleFavorite()
   const deleteItem = useDeleteItem()
-  // La moneda que se está por eliminar, mientras se confirma.
   const [pendingDelete, setPendingDelete] = useState<CollectionEntry | null>(null)
-  // La moneda cuya ficha se está mirando.
   const [detail, setDetail] = useState<CollectionEntry | null>(null)
   const [query, setQuery] = useState('')
 
-  // El país filtrado vive en la URL y no en el estado del componente, para que
-  // la página de Países pueda enlazar directo a "/coleccion?pais=Chile" y para
-  // que el botón atrás del navegador deshaga el filtro.
   const [params, setParams] = useSearchParams()
   const country = params.get('pais')
   const continent = params.get('continente')
@@ -53,8 +48,6 @@ export function CollectionPage() {
   const view = isCollectionView(viewParam) ? viewParam : 'grilla'
 
   const entries = useMemo(() => data ?? [], [data])
-  // El conteo del encabezado es de toda la colección; el selector de país
-  // sólo ofrece los del continente elegido.
   const allCountries = useMemo(() => countryTallies(entries), [entries])
   const continents = useMemo(() => continentTallies(entries), [entries])
   const countries = useMemo(
@@ -99,7 +92,6 @@ export function CollectionPage() {
     } else {
       params.delete('continente')
     }
-    // Un país de otro continente dejaría la grilla vacía sin razón visible.
     const keepsCountry = entries.some(
       (entry) => inContinent(entry, value) && entry.issuerName === country,
     )
@@ -121,8 +113,6 @@ export function CollectionPage() {
         <ContinentFilter continents={continents} selected={continent} onChange={handleContinentChange} />
       )}
 
-      {/* Buscador, país, orden y vista: apilados en el celular y en una sola
-          fila desde tablet, donde sobra ancho. */}
       <div className="contents md:mb-5 md:flex md:items-center md:gap-3">
         {data && entries.length > 0 && (
           <div className="mb-3 flex gap-2 md:mb-0 md:min-w-0 md:flex-1">
@@ -244,12 +234,12 @@ export function CollectionPage() {
         </>
       )}
       {detail && (
-        // La ficha se re-lee de la colección en cada render: si se guarda una
-        // valoración, la que se está mirando queda al día sin cerrarla.
-        <CoinDetail
-          entry={entries.find((item) => item.id === detail.id) ?? detail}
-          onClose={() => setDetail(null)}
-        />
+        <Suspense fallback={null}>
+          <CoinDetail
+            entry={entries.find((item) => item.id === detail.id) ?? detail}
+            onClose={() => setDetail(null)}
+          />
+        </Suspense>
       )}
 
       {pendingDelete && (

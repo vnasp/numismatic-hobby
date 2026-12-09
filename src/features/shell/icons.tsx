@@ -1,11 +1,3 @@
-/**
- * Íconos de la navegación, en SVG inline.
- *
- * Van como componentes y no como archivos ni como fuente de íconos para que
- * hereden `currentColor` (la pestaña activa se pinta con el acento sin lógica
- * extra) y para no sumar una petición de red a una PWA que ya precachea todo.
- */
-
 interface IconProps {
   size?: number
 }
@@ -29,7 +21,6 @@ function Icon({ size = 24, children }: IconProps & { children: React.ReactNode }
   )
 }
 
-/** Monedas apiladas: la colección. */
 export function CoinsIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -70,7 +61,6 @@ export function ChartIcon(props: IconProps) {
   )
 }
 
-/** Marcador de mapa: los continentes. */
 export function PinIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -185,7 +175,6 @@ export function ChevronRightIcon(props: IconProps) {
   )
 }
 
-/** Flecha hacia una bandeja: descargar. */
 export function DownloadIcon(props: IconProps) {
   return (
     <Icon {...props}>

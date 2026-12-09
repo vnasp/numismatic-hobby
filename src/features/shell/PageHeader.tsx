@@ -1,33 +1,19 @@
 import type { ReactNode } from 'react'
-import { FlightPath } from './FlightPath'
+import { FlightPath } from './LazyFlightPath'
 
 export interface HeaderStat {
   icon: ReactNode
   value: number | string
-  /** La unidad ya en singular o plural: "monedas", "país". */
   label: string
 }
 
 interface Props {
   title: string
   subtitle?: ReactNode
-  /** Las cifras de la fila de abajo: monedas, países, continentes. */
   stats?: HeaderStat[]
   action?: ReactNode
 }
 
-/**
- * El encabezado de cada sección, sobre la ilustración de Numavia.
- *
- * El texto va a la izquierda, donde la ilustración es cielo claro, y un velo
- * del color de fondo que se desvanece hacia la derecha asegura el contraste
- * del título sin tapar el pueblo y las flores del otro extremo. Por encima,
- * entre el título y el sol, el avión traza su ruta.
- *
- * Arriba queda pegado al borde (la ventana en el teléfono, la barra superior
- * en el escritorio), así que sólo se redondean las esquinas de abajo. En el
- * teléfono va a sangre; desde tablet se alinea con la grilla.
- */
 export function PageHeader({ title, subtitle, stats, action }: Props) {
   return (
     <header className="relative -mx-4 mb-6 overflow-hidden rounded-b-modal bg-secondary-50 md:mx-0 md:shadow-card">
@@ -37,7 +23,7 @@ export function PageHeader({ title, subtitle, stats, action }: Props) {
         srcSet="/banner-numavia-sm.webp 900w, /banner-numavia.webp 1800w"
         sizes="(min-width: 1240px) 1240px, 100vw"
         alt=""
-        decoding="async"
+        fetchPriority="high"
       />
       <div
         className="absolute inset-0 bg-linear-to-r from-background/95 via-background/70 to-background/0 md:via-background/35 md:to-60%"

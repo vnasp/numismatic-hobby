@@ -50,8 +50,6 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     value: null,
     isFavorite: false,
     ...overrides,
-    // Por defecto el año gregoriano sigue al de la moneda: sólo los casos que
-    // prueban otros calendarios los separan a propósito.
     gregorianYear:
       overrides.gregorianYear ??
       ('issueYear' in overrides ? overrides.issueYear! : 1955),
@@ -80,7 +78,6 @@ test('permite cerrar sesión desde el menú de cuenta', async () => {
   const user = userEvent.setup()
   renderPage()
 
-  // La acción está detrás del botón de cuenta: no debe verse hasta abrirlo.
   expect(screen.queryByRole('menuitem', { name: /cerrar sesión/i })).not.toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: /tu cuenta/i }))
@@ -140,7 +137,6 @@ test('filtra por país desde el desplegable', async () => {
   ]
   renderPage()
 
-  // El nombre de la opción lleva el recuento: "Chile 1".
   await elegirEnDesplegable(user, /filtrar por país/i, /^Chile/)
 
   expect(screen.getByText('1 Peso')).toBeInTheDocument()
@@ -236,7 +232,6 @@ test('empieza en grilla y permite cambiar a lista', async () => {
   expect(lista).toHaveAttribute('aria-pressed', 'true')
   expect(grilla).toHaveAttribute('aria-pressed', 'false')
   expect(document.querySelector('[data-view="list"]')).toBeInTheDocument()
-  // Las monedas siguen ahí: cambia la forma de verlas, no el filtro.
   expect(screen.getByText('1 Peso')).toBeInTheDocument()
   expect(screen.getByText('2 Pence')).toBeInTheDocument()
 })
@@ -265,7 +260,6 @@ test('eliminar una moneda pide confirmación antes de borrarla', async () => {
 
   const dialogo = screen.getByRole('dialog')
   expect(dialogo).toHaveTextContent('¿Eliminar 1 Peso?')
-  // El foco arranca en Cancelar: un Enter por inercia no borra nada.
   expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus()
   expect(deleteItem).not.toHaveBeenCalled()
 
@@ -314,7 +308,7 @@ test('abre la ficha de la moneda desde la tarjeta', async () => {
 
   await user.click(screen.getByRole('button', { name: '1 Colón' }))
 
-  const ficha = screen.getByRole('dialog')
+  const ficha = await screen.findByRole('dialog')
   expect(ficha).toHaveTextContent('Acero inoxidable')
   expect(ficha).toHaveTextContent('24,5 mm')
 })

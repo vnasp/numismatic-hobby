@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from './AuthProvider'
-import { FlightPath } from '../shell/FlightPath'
+import { FlightPath } from '../shell/LazyFlightPath'
 import { alert, block, button, card, cx, field, form, input, label, linkButton } from '../../ui/classes'
 
 type Mode = 'signIn' | 'signUp'
@@ -16,14 +16,6 @@ function isAuthErrorLike(error: unknown): error is AuthErrorLike {
   return typeof error === 'object' && error !== null
 }
 
-/**
- * Traduce los errores de `supabase.auth` a mensajes en español.
- *
- * Se prioriza `error.code` (los valores vienen de `@supabase/auth-js`,
- * ver `ErrorCode` en `node_modules/@supabase/auth-js/src/lib/error-codes.ts`
- * y las clases en `node_modules/@supabase/auth-js/src/lib/errors.ts`)
- * porque es estable entre versiones, a diferencia del `message` en inglés.
- */
 function mapAuthError(error: unknown): string {
   const code = isAuthErrorLike(error) ? error.code : undefined
 
@@ -63,9 +55,6 @@ export function LoginPage() {
 
   const isSignUp = mode === 'signUp'
 
-  // Ya hay una sesión activa (login recién exitoso, o se llegó a /login estando
-  // ya autenticada): no hay nada que hacer aquí. Se espera a que `loading`
-  // resuelva para no redirigir antes de saber si hay sesión.
   if (!loading && session) {
     return <Navigate to="/coleccion" replace />
   }
@@ -83,9 +72,6 @@ export function LoginPage() {
             'Creamos tu cuenta. Revisa tu correo y confirma tu cuenta antes de iniciar sesión.'
           )
         }
-        // Si no necesita confirmación, Supabase ya dejó la sesión activa: el
-        // chequeo de `session` al inicio de este componente se encarga de
-        // sacar a la usuaria de /login.
       } else {
         await signIn(email, password)
       }
