@@ -1,18 +1,5 @@
 @import "tailwindcss";
 
-/**
- * Tipografías auto-hospedadas.
- *
- * Salen de los paquetes de Fontsource y no del CDN de Google: así Vite las
- * empaqueta, entran al precaché del service worker (ver `globPatterns` en
- * vite.config.ts) y la app no depende de un tercero. Sólo se declaran los
- * subconjuntos latin y latin-ext: alcanzan para el español y para los
- * nombres de monedas extranjeras que llegan de Numista (Złoty, Română…), y
- * dejar fuera el cirílico o el vietnamita evita precachear archivos que
- * nunca se usan.
- *
- * Son fuentes variables: un archivo por subconjunto cubre todos los pesos.
- */
 @font-face {
   font-family: "DM Sans";
   font-style: normal;
@@ -50,11 +37,9 @@
 }
 
 @theme {
-  /* Typography */
   --font-sans: "DM Sans", sans-serif;
   --font-display: "Manrope", sans-serif;
 
-  /* Primary · Turquesa */
   --color-primary-50: #f0fdfa;
   --color-primary-100: #ddf5f1;
   --color-primary-200: #b2e7df;
@@ -66,7 +51,6 @@
   --color-primary-800: #115e59;
   --color-primary-900: #134e4a;
 
-  /* Secondary · Azul océano */
   --color-secondary-50: #eaf3fa;
   --color-secondary-100: #ddf5ff;
   --color-secondary-300: #87b5c5;
@@ -75,22 +59,18 @@
   --color-secondary-900: #112e46;
   --color-secondary-950: #0c304b;
 
-  /* Accent */
   --color-coral: #ff9948;
   --color-favorite: #df4657;
 
-  /* Surfaces */
   --color-background: #f8fafc;
   --color-surface: #ffffff;
   --color-border: #dce5eb;
 
-  /* Text */
   --color-heading: #112e46;
   --color-body: #344e62;
   --color-muted: #526a7c;
   --color-placeholder: #667b8d;
 
-  /* Coin backgrounds */
   --color-coin-sky: #eaf3fa;
   --color-coin-sand: #fff3de;
   --color-coin-mint: #e2f5f0;
@@ -98,22 +78,18 @@
   --color-coin-peach: #fff0e7;
   --color-coin-ocean: #e8f6f7;
 
-  /* Border radius */
   --radius-control: 12px;
   --radius-card: 18px;
   --radius-modal: 24px;
   --radius-pill: 9999px;
 
-  /* Shadows */
   --shadow-card: 0 3px 8px rgb(21 47 69 / 4%);
   --shadow-elevated: 0 9px 24px rgb(24 54 80 / 10%);
   --shadow-dropdown: 0 8px 32px rgb(17 46 70 / 12%);
   --shadow-modal: 0 20px 80px rgb(20 41 64 / 24%);
 
-  /* Layout */
   --container-content: 1240px;
 
-  /* Motion */
   --ease-smooth: cubic-bezier(0.2, 0.78, 0.21, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -143,14 +119,8 @@
   }
 }
 
-/**
- * Lo poco que no se puede decir con utilidades: el lienzo de la página, la
- * voz de los titulares y el foco visible, que tienen que ser iguales en toda
- * la app sin depender de que cada componente se acuerde de ponerlos.
- */
 @layer base {
   html {
-    /* El fondo llega hasta el área bajo el notch y la barra de gestos en iOS. */
     background-color: var(--color-background);
     -webkit-text-size-adjust: 100%;
   }
@@ -207,7 +177,6 @@
     }
   }
 
-  /* Preflight deja los botones con el cursor por defecto. */
   button:not(:disabled),
   [role="button"],
   summary {

@@ -5,8 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f8fafc" />
-    <!-- El fondo va aquí y no sólo en el CSS: evita el destello blanco entre
-         que pinta el HTML y que carga la hoja de estilos. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/banner-numavia.webp"
+      imagesrcset="/banner-numavia-sm.webp 900w, /banner-numavia.webp 1800w"
+      imagesizes="(min-width: 1240px) 1240px, 100vw"
+      fetchpriority="high"
+    />
     <style>
       html {
         background: #f8fafc;
