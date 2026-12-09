@@ -17,9 +17,18 @@ interface Props {
   onOpen?: (entry: CollectionEntry) => void
   /** En lista la ficha es una fila baja; en grilla, una tarjeta alta. */
   layout?: CoinLayout
+  /** Sin bandera cuando la ficha ya va bajo el encabezado de su país. */
+  showFlag?: boolean
 }
 
-export function CoinCard({ entry, onToggleFavorite, onDelete, onOpen, layout = 'grid' }: Props) {
+export function CoinCard({
+  entry,
+  onToggleFavorite,
+  onDelete,
+  onOpen,
+  layout = 'grid',
+  showFlag = true,
+}: Props) {
   // Una URL de Numista puede expirar o fallar en el momento: se oculta la
   // imagen en vez de dejar el ícono roto en la grilla de 200+ monedas.
   const [imgFailed, setImgFailed] = useState(false)
@@ -102,7 +111,7 @@ export function CoinCard({ entry, onToggleFavorite, onDelete, onOpen, layout = '
     <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted md:text-[15px]">
       {entry.issuerName && (
         <span className="inline-flex items-center gap-2">
-          <IssuerFlag src={entry.issuerFlag} />
+          {showFlag && <IssuerFlag src={entry.issuerFlag} />}
           {entry.issuerName}
         </span>
       )}

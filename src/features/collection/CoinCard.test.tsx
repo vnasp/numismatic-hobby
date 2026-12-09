@@ -181,3 +181,12 @@ test('sin bandera guardada no deja un hueco', () => {
 
   expect(container.querySelectorAll('img[width="24"]')).toHaveLength(0)
 })
+
+test('bajo el encabezado de su país la ficha no repite la bandera', () => {
+  const { container } = render(
+    <CoinCard entry={{ ...entry, issuerFlag: 'https://ejemplo.cl/canada.gif' }} showFlag={false} />,
+  )
+
+  expect(container.querySelector('img[src="https://ejemplo.cl/canada.gif"]')).toBeNull()
+  expect(screen.getByText(entry.issuerName!)).toBeInTheDocument()
+})

@@ -126,10 +126,11 @@ export function PublicCollectionPage() {
             all={visible}
             grouped={sortGroupsByCountry(sort)}
             layout={view === 'lista' ? 'list' : 'grid'}
-            renderCard={(entry) => (
+            renderCard={(entry, inSection) => (
               <CoinCard
                 entry={entry}
                 layout={view === 'lista' ? 'list' : 'grid'}
+                showFlag={!inSection}
                 onOpen={setDetail}
               />
             )}

@@ -129,10 +129,11 @@ export function CollectionPage() {
             all={visible}
             grouped={sortGroupsByCountry(sort)}
             layout={view === 'lista' ? 'list' : 'grid'}
-            renderCard={(entry) => (
+            renderCard={(entry, inSection) => (
               <CoinCard
                 entry={entry}
                 layout={view === 'lista' ? 'list' : 'grid'}
+                showFlag={!inSection}
                 onToggleFavorite={(item) =>
                   toggleFavorite.mutate({ id: item.id, isFavorite: !item.isFavorite })
                 }
