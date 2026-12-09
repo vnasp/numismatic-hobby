@@ -4,7 +4,8 @@ import { AccountMenu } from '../shell/AccountMenu'
 import { PageHeader } from '../shell/PageHeader'
 import { useMeta, type MetaSlot } from './useMeta'
 import { MetaImport } from './MetaImport'
-import { alert, card, cx, linkButton, notice, noticeTitle, pageStack } from '../../ui/classes'
+import { cx } from '../../lib/cx'
+import { FlightLoader } from '../shell/FlightLoader'
 
 /** El rango en texto: «desde 1900», «1900–1975». */
 function periodo(from: number | null, to: number | null): string {
@@ -94,7 +95,7 @@ export function MetaPage() {
   }, [meta])
 
   return (
-    <main className={pageStack}>
+    <main className="mx-auto w-full max-w-content flex-1 px-4 pb-16 md:px-8 flex flex-col gap-4">
       <PageHeader
         title={meta?.name ?? 'Meta'}
         subtitle={
@@ -103,18 +104,18 @@ export function MetaPage() {
         action={<AccountMenu />}
       />
 
-      {isLoading && <p className={notice}>Cargando la meta…</p>}
+      {isLoading && <FlightLoader>Cargando la meta…</FlightLoader>}
       {error && (
-        <p className={alert.error} role="alert">
+        <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
           {(error as Error).message}
         </p>
       )}
 
       {!isLoading && !error && !meta && (
-        <div className={notice}>
-          <p className={noticeTitle}>Esa meta no existe</p>
+        <div className="px-4 py-12 text-center leading-relaxed text-muted">
+          <p className="mb-2 font-display text-lg font-bold text-heading">Esa meta no existe</p>
           <p>
-            <Link className={linkButton} to="/paises">
+            <Link className="inline-flex items-center gap-1.5 text-left text-[15px] font-semibold text-primary-700 underline decoration-primary-300 underline-offset-[3px] transition-colors hover:text-primary-800 hover:decoration-current" to="/paises">
               Vuelve a Países
             </Link> para ver las que hay.
           </p>
@@ -129,7 +130,7 @@ export function MetaPage() {
 
           {meta.slots.length > 0 && (
             <>
-              <section className={card}>
+              <section className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <span className="font-display text-4xl leading-none font-extrabold tracking-tight text-primary-700">
                     {avance.tengo}

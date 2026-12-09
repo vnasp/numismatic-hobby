@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { PersonIcon } from './icons'
-import { cx, option, popover } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 export function AccountMenu() {
   const { signOut } = useAuth()
@@ -42,11 +42,11 @@ export function AccountMenu() {
       </button>
 
       {isOpen && (
-        <div className={cx(popover, 'top-[calc(100%+8px)] right-0 min-w-45')} role="menu">
+        <div className={cx('absolute z-20 max-h-70 overflow-y-auto overscroll-contain rounded-control border border-border bg-surface p-1.5 shadow-dropdown animate-pop', 'top-[calc(100%+8px)] right-0 min-w-45')} role="menu">
           <button
             type="button"
             role="menuitem"
-            className={cx(option, 'w-full text-left whitespace-nowrap hover:bg-secondary-50 hover:text-heading')}
+            className={cx('cursor-pointer rounded-lg px-3 py-2 text-[15px] text-body transition-colors', 'w-full text-left whitespace-nowrap hover:bg-secondary-50 hover:text-heading')}
             onClick={() => signOut()}
           >
             Cerrar sesión

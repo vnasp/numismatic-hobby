@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { GRADES, gradeLabel, type GradeCode } from '../../lib/grades'
 import { Dropdown } from '../shell/Dropdown'
-import { block, button, card, cx, field, form, input, label, textarea } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 export interface ItemFormValues {
   grade: GradeCode | null
@@ -46,9 +46,9 @@ export function ItemForm({
   }
 
   return (
-    <form className={cx(form, card)} onSubmit={handleSubmit}>
-      <div className={field}>
-        <label className={label} htmlFor="grade">
+    <form className={cx('flex flex-col gap-4', 'rounded-card border border-border bg-surface p-4 shadow-card md:p-6')} onSubmit={handleSubmit}>
+      <div className="flex min-w-0 flex-col gap-2">
+        <label className="text-sm font-semibold text-heading" htmlFor="grade">
           Estado de conservación
         </label>
         <Dropdown
@@ -62,24 +62,24 @@ export function ItemForm({
         />
       </div>
 
-      <div className={field}>
-        <label className={label} htmlFor="conditionNotes">
+      <div className="flex min-w-0 flex-col gap-2">
+        <label className="text-sm font-semibold text-heading" htmlFor="conditionNotes">
           Observaciones sobre la conservación
         </label>
         <input
-          className={input}
+          className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
           id="conditionNotes"
           value={conditionNotes}
           onChange={(e) => setConditionNotes(e.target.value)}
         />
       </div>
 
-      <div className={field}>
-        <label className={label} htmlFor="location">
+      <div className="flex min-w-0 flex-col gap-2">
+        <label className="text-sm font-semibold text-heading" htmlFor="location">
           Ubicación física
         </label>
         <input
-          className={input}
+          className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
           id="location"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
@@ -87,19 +87,19 @@ export function ItemForm({
         />
       </div>
 
-      <div className={field}>
-        <label className={label} htmlFor="notes">
+      <div className="flex min-w-0 flex-col gap-2">
+        <label className="text-sm font-semibold text-heading" htmlFor="notes">
           Notas
         </label>
         <textarea
-          className={textarea}
+          className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-24 resize-y"
           id="notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
       </div>
 
-      <button type="submit" className={cx(button.primary, block)} disabled={isSaving}>
+      <button type="submit" className={cx('inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-primary-600 text-white shadow-card hover:enabled:bg-primary-700 hover:enabled:shadow-elevated active:enabled:scale-[0.98]', 'w-full')} disabled={isSaving}>
         {isSaving ? pendingLabel : submitLabel}
       </button>
     </form>

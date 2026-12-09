@@ -129,6 +129,20 @@ test('asigna el continente del emisor desde coins_regions', async () => {
   expect(result.current.data![0].continent).toBe('América')
 })
 
+test('trae la bandera del emisor desde coins_regions', async () => {
+  order.mockResolvedValue({ data: [row({})], error: null })
+  regionsIn.mockResolvedValue({
+    data: [{ issuer_code: 'chili', continent: 'América', flag_url: 'https://ejemplo.cl/chili.gif' }],
+    error: null,
+  })
+
+  const { result } = renderCollection()
+
+  await waitFor(() => expect(result.current.data).toBeDefined())
+  expect(regionsSelect).toHaveBeenCalledWith('issuer_code, continent, flag_url')
+  expect(result.current.data![0].issuerFlag).toBe('https://ejemplo.cl/chili.gif')
+})
+
 test('muestra la colección sin continentes si coins_regions falla', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   order.mockResolvedValue({ data: [row({})], error: null })

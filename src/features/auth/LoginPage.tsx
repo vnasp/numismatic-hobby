@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from './AuthProvider'
-import { FlightPath } from '../shell/LazyFlightPath'
-import { alert, block, button, card, cx, field, form, input, label, linkButton } from '../../ui/classes'
-
-type Mode = 'signIn' | 'signUp'
+import { FlightPath } from '../shell/FlightPath'
+import { cx } from '../../lib/cx'
 
 interface AuthErrorLike {
   code?: string
@@ -22,21 +20,13 @@ function mapAuthError(error: unknown): string {
   switch (code) {
     case 'invalid_credentials':
       return 'Correo o contraseña incorrectos.'
-    case 'user_already_exists':
-    case 'email_exists':
-      return 'Ya existe una cuenta con este correo. Inicia sesión en su lugar.'
-    case 'weak_password':
-      return 'La contraseña es muy corta o débil. Usa al menos 6 caracteres.'
     case 'email_not_confirmed':
       return 'Debes confirmar tu correo antes de iniciar sesión.'
     case 'email_address_invalid':
       return 'El correo electrónico no es válido.'
+    case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.'
-    case 'signup_disabled':
-      return 'El registro de cuentas está deshabilitado.'
-    case 'same_password':
-      return 'La nueva contraseña debe ser distinta de la actual.'
     case 'validation_failed':
       return 'Revisa los datos ingresados.'
     default:
@@ -45,15 +35,13 @@ function mapAuthError(error: unknown): string {
 }
 
 export function LoginPage() {
-  const { session, loading, signIn, signUp } = useAuth()
-  const [mode, setMode] = useState<Mode>('signIn')
+  // Solo inicio de sesión: la colección es de una sola dueña y no se abren
+  // cuentas nuevas desde la app.
+  const { session, loading, signIn } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [info, setInfo] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-
-  const isSignUp = mode === 'signUp'
 
   if (!loading && session) {
     return <Navigate to="/coleccion" replace />
@@ -62,30 +50,14 @@ export function LoginPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    setInfo(null)
     setSubmitting(true)
     try {
-      if (isSignUp) {
-        const result = await signUp(email, password)
-        if (result.needsEmailConfirmation) {
-          setInfo(
-            'Creamos tu cuenta. Revisa tu correo y confirma tu cuenta antes de iniciar sesión.'
-          )
-        }
-      } else {
-        await signIn(email, password)
-      }
+      await signIn(email, password)
     } catch (err) {
       setError(mapAuthError(err))
     } finally {
       setSubmitting(false)
     }
-  }
-
-  function toggleMode() {
-    setMode((m) => (m === 'signIn' ? 'signUp' : 'signIn'))
-    setError(null)
-    setInfo(null)
   }
 
   return (
@@ -108,13 +80,13 @@ export function LoginPage() {
           </div>
         </div>
 
-        <form className={cx(form, card, 'animate-fade-up [animation-delay:80ms]')} onSubmit={handleSubmit}>
-          <div className={field}>
-            <label className={label} htmlFor="email">
+        <form className={cx('flex flex-col gap-4', 'rounded-card border border-border bg-surface p-4 shadow-card md:p-6', 'animate-fade-up [animation-delay:80ms]')} onSubmit={handleSubmit}>
+          <div className="flex min-w-0 flex-col gap-2">
+            <label className="text-sm font-semibold text-heading" htmlFor="email">
               Correo electrónico
             </label>
             <input
-              className={input}
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
               id="email"
               type="email"
               inputMode="email"
@@ -125,15 +97,15 @@ export function LoginPage() {
             />
           </div>
 
-          <div className={field}>
-            <label className={label} htmlFor="password">
+          <div className="flex min-w-0 flex-col gap-2">
+            <label className="text-sm font-semibold text-heading" htmlFor="password">
               Contraseña
             </label>
             <input
-              className={input}
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
               id="password"
               type="password"
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={6}
@@ -141,24 +113,13 @@ export function LoginPage() {
             />
           </div>
 
-          <button type="submit" className={cx(button.primary, block)} disabled={submitting}>
-            {isSignUp ? 'Crear cuenta' : 'Iniciar sesión'}
+          <button type="submit" className={cx('inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-primary-600 text-white shadow-card hover:enabled:bg-primary-700 hover:enabled:shadow-elevated active:enabled:scale-[0.98]', 'w-full')} disabled={submitting}>
+            Iniciar sesión
           </button>
         </form>
 
-        <p className="text-center">
-          <button type="button" className={linkButton} onClick={toggleMode}>
-            {isSignUp ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Crear cuenta'}
-          </button>
-        </p>
-
-        {info && (
-          <p className={alert.info} role="status">
-            {info}
-          </p>
-        )}
         {error && (
-          <p className={alert.error} role="alert">
+          <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
             {error}
           </p>
         )}

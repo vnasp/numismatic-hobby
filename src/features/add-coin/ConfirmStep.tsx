@@ -3,7 +3,7 @@ import { gradeLabel } from '../../lib/grades'
 import { TypeSummary } from './TypeSummary'
 import { issueLabel } from './typeFacts'
 import type { ItemFormValues } from './ItemForm'
-import { block, button, card, cx, sectionHead } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 interface Props {
   type: NumistaType
@@ -31,15 +31,15 @@ function Row({ label, value }: { label: string; value: string }) {
 export function ConfirmStep({ type, issue, values, isSaving, onSave }: Props) {
   return (
     <>
-      <div className={sectionHead}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
         <h2>Confirma lo que vas a guardar</h2>
       </div>
 
-      <div className={card}>
+      <div className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">
         <TypeSummary type={type} />
       </div>
 
-      <div className={card}>
+      <div className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">
         <dl className="flex flex-col gap-3">
           <Row
             label="Emisión"
@@ -56,7 +56,7 @@ export function ConfirmStep({ type, issue, values, isSaving, onSave }: Props) {
 
       <button
         type="button"
-        className={cx(button.primary, block)}
+        className={cx('inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-primary-600 text-white shadow-card hover:enabled:bg-primary-700 hover:enabled:shadow-elevated active:enabled:scale-[0.98]', 'w-full')}
         onClick={onSave}
         disabled={isSaving}
       >

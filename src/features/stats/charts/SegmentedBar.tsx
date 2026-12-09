@@ -1,5 +1,5 @@
 import { inkOn } from '../palette'
-import { cx } from '../../../ui/classes'
+import { cx } from '../../../lib/cx'
 import type { ChartDatum } from './ChartCard'
 
 interface Props {

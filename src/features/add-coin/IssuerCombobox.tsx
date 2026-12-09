@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { normalizeForSearch } from '../../../shared/numista/normalize'
 import type { IssuerOption } from '../../lib/numista/proxyClient'
-import { cx, input, option, optionActive, popover } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 interface Props {
   issuers: IssuerOption[]
@@ -89,7 +89,7 @@ export function IssuerCombobox({ issuers, value, onChange }: Props) {
     <div ref={container}>
       <input
         id="issuer"
-        className={input}
+        className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
         type="text"
         role="combobox"
         autoComplete="off"
@@ -111,7 +111,7 @@ export function IssuerCombobox({ issuers, value, onChange }: Props) {
 
       {isOpen && (
         <ul
-          className={cx(popover, 'inset-x-0 top-[calc(100%+6px)]')}
+          className={cx('absolute z-20 max-h-70 overflow-y-auto overscroll-contain rounded-control border border-border bg-surface p-1.5 shadow-dropdown animate-pop', 'inset-x-0 top-[calc(100%+6px)]')}
           role="listbox"
           aria-label="Emisores"
           id={listboxId}
@@ -125,9 +125,9 @@ export function IssuerCombobox({ issuers, value, onChange }: Props) {
               // La opción bajo el cursor y la recorrida con las flechas se ven
               // igual: son lo mismo para quien mira.
               className={cx(
-                option,
+                'cursor-pointer rounded-lg px-3 py-2 text-[15px] text-body transition-colors',
                 'hover:bg-secondary-50 hover:text-heading',
-                i === activeIndex && optionActive,
+                i === activeIndex && 'bg-secondary-50 text-heading',
                 item.issuer_code === value && 'font-semibold text-primary-700',
               )}
               // `mousedown` y no `click`: el clic llega después del blur, que

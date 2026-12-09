@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { InfoIcon } from '../shell/icons'
-import { cx, linkButton } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 /**
  * Ayuda para identificar la emisión. Va plegada porque sólo hace falta la
@@ -15,7 +15,7 @@ export function IssueHelp() {
     <>
       <button
         type="button"
-        className={cx(linkButton, "shrink-0 text-sm")}
+        className={cx('inline-flex items-center gap-1.5 text-left text-[15px] font-semibold text-primary-700 underline decoration-primary-300 underline-offset-[3px] transition-colors hover:text-primary-800 hover:decoration-current', "shrink-0 text-sm")}
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => setIsOpen((open) => !open)}

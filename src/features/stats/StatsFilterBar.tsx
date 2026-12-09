@@ -7,7 +7,6 @@ import {
   type StatsFilterControls,
 } from './statsFilter'
 import type { YearRange } from '../collection/collectionData'
-import { button } from '../../ui/classes'
 
 /**
  * Cada filtro crece para repartirse la fila, con un piso que deja dos por
@@ -196,7 +195,7 @@ export function StatsFilterBar({
               </li>
             ))}
           </ul>
-          <button type="button" className={button.ghost} onClick={() => clear()}>
+          <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent text-muted hover:enabled:bg-secondary-50 hover:enabled:text-heading" onClick={() => clear()}>
             Limpiar todo
           </button>
         </div>

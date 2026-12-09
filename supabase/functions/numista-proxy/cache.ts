@@ -113,6 +113,23 @@ export async function regionsCount(db: SupabaseClient): Promise<number> {
   return count ?? 0;
 }
 
+/**
+ * Cuántos emisores tienen bandera. Cero con la tabla poblada quiere decir que
+ * se llenó antes de que se guardaran las banderas (op `listIssuers`).
+ */
+export async function flaggedRegionsCount(db: SupabaseClient): Promise<number> {
+  const { count, error } = await db
+    .from("coins_regions")
+    .select("issuer_code", { count: "exact", head: true })
+    .not("flag_url", "is", null);
+
+  if (error) {
+    throw new Error(`No se pudo leer coins_regions: ${error.message}`);
+  }
+
+  return count ?? 0;
+}
+
 export async function readCachedIssuers(
   db: SupabaseClient,
 ): Promise<{ issuer_code: string; issuer_name: string }[]> {
@@ -147,9 +164,12 @@ export async function writeCachedIssuers(
   for (let i = 0; i < issuers.length; i += REGIONS_INSERT_CHUNK_SIZE) {
     const chunk = issuers.slice(i, i + REGIONS_INSERT_CHUNK_SIZE);
     const { error } = await db.from("coins_regions").upsert(
+      // El upsert sólo toca estas columnas: el continente y la visibilidad
+      // en el selector, que se anotan aparte, se conservan.
       chunk.map((issuer) => ({
         issuer_code: issuer.code,
         issuer_name: issuer.name,
+        flag_url: issuer.flag ?? null,
       })),
       { onConflict: "issuer_code" },
     );
