@@ -1,6 +1,9 @@
 import { squarify, type TreemapItem } from './treemapLayout'
 import { useChartWidth } from './useChartWidth'
-import { SERIES } from '../palette'
+import { RAMP, SELECTED, inkOn } from '../palette'
+
+/** El turquesa de las baldosas: la tinta blanca se lee encima. */
+const TILE = RAMP[3]
 
 /** La separación entre baldosas la hace el fondo, nunca un borde dibujado. */
 const GAP = 2
@@ -43,7 +46,7 @@ export function Treemap({ items, selected, onSelect }: Props) {
     <div ref={ref}>
     {cells.length > 0 && (
     <svg
-      className="chart-svg"
+      className="block h-auto w-full overflow-visible"
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={`Monedas por país: ${items
@@ -55,11 +58,12 @@ export function Treemap({ items, selected, onSelect }: Props) {
         const dimmed = selected != null && !active
         const w = Math.max(cell.w - GAP, 1)
         const h = Math.max(cell.h - GAP, 1)
+        const ink = inkOn(active ? SELECTED : TILE)
 
         return (
           <g
             key={cell.label}
-            className={`treemap__cell${dimmed ? ' treemap__cell--dimmed' : ''}`}
+            className={`group cursor-pointer transition-opacity focus-visible:outline-none ${dimmed ? 'opacity-35' : ''}`}
             role="button"
             tabIndex={0}
             aria-label={`${cell.label}: ${cell.count} monedas`}
@@ -78,21 +82,22 @@ export function Treemap({ items, selected, onSelect }: Props) {
               width={w}
               height={h}
               rx="3"
-              fill={active ? 'var(--gold-bright)' : SERIES[0]}
+              fill={active ? SELECTED : TILE}
+              className={`transition-[fill] group-focus-visible:stroke-heading group-focus-visible:stroke-2 ${active ? '' : 'group-hover:fill-primary-700'}`}
             />
             {/* Sin espacio para el nombre no se recorta: el número queda si
                 cabe, y el nombre lo lleva el tooltip y la tabla. */}
             {fits({ w, h }, cell.label) ? (
               <>
-                <text className="treemap__label" x={cell.x + 8} y={cell.y + 19}>
+                <text className="text-xs font-semibold" fill={ink} x={cell.x + 8} y={cell.y + 19}>
                   {cell.label}
                 </text>
-                <text className="treemap__value" x={cell.x + 8} y={cell.y + 34}>
+                <text className="font-mono text-xs" fill={ink} fillOpacity={0.85} x={cell.x + 8} y={cell.y + 34}>
                   {cell.count}
                 </text>
               </>
             ) : w >= 26 && h >= 18 ? (
-              <text className="treemap__value" x={cell.x + w / 2} y={cell.y + h / 2 + 4} textAnchor="middle">
+              <text className="font-mono text-xs" fill={ink} x={cell.x + w / 2} y={cell.y + h / 2 + 4} textAnchor="middle">
                 {cell.count}
               </text>
             ) : null}

@@ -1,5 +1,6 @@
 import type { NumistaSearchResultType } from '../../../shared/numista/types'
 import { numistaTypeUrl } from '../../../shared/numista/urls'
+import { EmptyState } from '../shell/EmptyState'
 
 interface Props {
   types: NumistaSearchResultType[]
@@ -17,15 +18,14 @@ function yearRange(type: NumistaSearchResultType): string | null {
 export function TypeResultList({ types, onSelect, searchedIn = 'ni en KM ni en Y#' }: Props) {
   if (types.length === 0) {
     return (
-      <div className="notice">
-        <p className="notice__title">Sin resultados</p>
-        <p>No se encontraron monedas con ese número, {searchedIn}.</p>
-      </div>
+      <EmptyState title="Sin resultados">
+        No se encontraron monedas con ese número, {searchedIn}.
+      </EmptyState>
     )
   }
 
   return (
-    <ul className="result-list">
+    <ul className="flex flex-col gap-2">
       {types.map((type) => {
         // El anverso suele repetir el mismo busto en toda una serie, así que
         // no distingue una moneda de otra: se muestra el reverso y sólo se cae
@@ -34,11 +34,14 @@ export function TypeResultList({ types, onSelect, searchedIn = 'ni en KM ni en Y
         const years = yearRange(type)
 
         return (
-          <li className="result" key={type.id}>
-            <button type="button" className="result__pick" onClick={() => onSelect(type)}>
+          <li
+            className="flex items-stretch overflow-hidden rounded-control border border-border bg-surface shadow-card transition hover:border-primary-300 hover:shadow-elevated"
+            key={type.id}
+          >
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left transition-colors hover:bg-primary-50/60" onClick={() => onSelect(type)}>
               {thumbnail && (
                 <img
-                  className="result__img"
+                  className="size-14 shrink-0 rounded-full bg-coin-sky object-contain"
                   src={thumbnail}
                   alt=""
                   width={56}
@@ -46,16 +49,16 @@ export function TypeResultList({ types, onSelect, searchedIn = 'ni en KM ni en Y
                   loading="lazy"
                 />
               )}
-              <span className="result__text">
-                <span className="result__title">{type.title}</span>
-                {type.issuer?.name && <span className="result__issuer">{type.issuer.name}</span>}
-                {years && <span className="result__years">{years}</span>}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="font-semibold text-heading">{type.title}</span>
+                {type.issuer?.name && <span className="text-[13px] text-muted">{type.issuer.name}</span>}
+                {years && <span className="font-mono text-[13px] text-muted">{years}</span>}
               </span>
             </button>
             {/* Va fuera del botón a propósito: anidar un enlace dentro de un
                 botón es HTML inválido y rompe la navegación por teclado. */}
             <a
-              className="result__link"
+              className="flex shrink-0 items-center border-l border-border px-3 text-[13px] font-semibold whitespace-nowrap text-muted transition-colors hover:bg-primary-50/60 hover:text-primary-700"
               href={numistaTypeUrl(type)}
               target="_blank"
               rel="noopener noreferrer"

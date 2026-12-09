@@ -7,6 +7,7 @@ import { AccountMenu } from '../shell/AccountMenu'
 import { PageHeader } from '../shell/PageHeader'
 import { Dropdown } from '../shell/Dropdown'
 import { TypeResultList } from '../add-coin/TypeResultList'
+import { alert, block, button, card, cx, field, form, hint, input, label, pageStack } from '../../ui/classes'
 
 /**
  * Búsqueda del catálogo de Numista por país, denominación y año, para cuando
@@ -36,18 +37,16 @@ export function CatalogSearchPage() {
   }
 
   return (
-    <main className="app__main stack">
-      <div className="page-hero">
-        <PageHeader
-          title="Buscar"
-          subtitle="En el catálogo de Numista, cuando no sabes el KM"
-          action={<AccountMenu />}
-        />
-      </div>
+    <main className={pageStack}>
+      <PageHeader
+        title="Buscar"
+        subtitle="En el catálogo de Numista, cuando no sabes el KM"
+        action={<AccountMenu />}
+      />
 
-      <form className="form card" onSubmit={handleSubmit}>
-        <div className="field">
-          <label className="field__label" htmlFor="catalog-issuer">
+      <form className={cx(form, card)} onSubmit={handleSubmit}>
+        <div className={field}>
+          <label className={label} htmlFor="catalog-issuer">
             País
           </label>
           <Dropdown
@@ -64,12 +63,12 @@ export function CatalogSearchPage() {
           />
         </div>
 
-        <div className="field">
-          <label className="field__label" htmlFor="catalog-q">
+        <div className={field}>
+          <label className={label} htmlFor="catalog-q">
             Denominación
           </label>
           <input
-            className="input"
+            className={input}
             id="catalog-q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -77,12 +76,12 @@ export function CatalogSearchPage() {
           />
         </div>
 
-        <div className="field">
-          <label className="field__label" htmlFor="catalog-year">
+        <div className={field}>
+          <label className={label} htmlFor="catalog-year">
             Año
           </label>
           <input
-            className="input"
+            className={input}
             id="catalog-year"
             inputMode="numeric"
             value={year}
@@ -93,13 +92,13 @@ export function CatalogSearchPage() {
 
         <button
           type="submit"
-          className="btn btn--primary btn--block"
+          className={cx(button.primary, block)}
           disabled={!canSearch || search.isPending}
         >
           {search.isPending ? 'Buscando…' : 'Buscar'}
         </button>
         {!canSearch && (
-          <p className="field__hint">Completa al menos uno de los tres campos.</p>
+          <p className={hint}>Completa al menos uno de los tres campos.</p>
         )}
       </form>
 
@@ -111,7 +110,7 @@ export function CatalogSearchPage() {
       )}
 
       {search.error && (
-        <p className="alert alert--error" role="alert">
+        <p className={alert.error} role="alert">
           {search.error instanceof NumistaQuotaError
             ? 'Se agotó la cuota mensual de la API de Numista. Las monedas ya consultadas siguen disponibles; vuelve a intentarlo el próximo mes.'
             : search.error.message}

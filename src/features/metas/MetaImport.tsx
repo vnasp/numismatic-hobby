@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { fillMetaDetails, importMetaList } from '../../lib/numista/proxyClient'
 import type { Meta } from './useMeta'
+import { alert, button, card, cx } from '../../ui/classes'
 
 /** Cada tipo son dos llamadas a Numista; 10 por vuelta va holgado. */
 const BATCH = 10
@@ -107,17 +108,17 @@ export function MetaImport({ meta }: { meta: Meta }) {
   }
 
   return (
-    <section className="card meta-import">
-      <h2>Traer el catálogo</h2>
+    <section className={cx(card, 'border-primary-200')}>
+      <h2 className="mb-2">Traer el catálogo</h2>
 
       {faltaListar ? (
-        <p className="meta-import__text">
+        <p className="mb-4 leading-relaxed text-muted">
           Todavía no se ha consultado a Numista qué monedas componen esta meta. Son
           dos llamadas.
         </p>
       ) : (
         faltaDetalle && (
-          <p className="meta-import__text">
+          <p className="mb-4 leading-relaxed text-muted">
             Falta el número de catálogo de {meta.pendingDetail}{' '}
             {meta.pendingDetail === 1 ? 'tipo' : 'tipos'}. El listado de Numista no lo
             trae, así que hay que pedir cada uno por separado. Es una llamada
@@ -126,11 +127,11 @@ export function MetaImport({ meta }: { meta: Meta }) {
         )
       )}
 
-      <div className="meta-import__actions">
+      <div>
         {faltaListar ? (
           <button
             type="button"
-            className="btn btn--primary"
+            className={button.primary}
             disabled={estado.corriendo}
             onClick={traerListado}
           >
@@ -140,7 +141,7 @@ export function MetaImport({ meta }: { meta: Meta }) {
           faltaDetalle && (
             <button
               type="button"
-              className="btn btn--primary"
+              className={button.primary}
               disabled={estado.corriendo}
               onClick={traerDetalle}
             >
@@ -151,12 +152,12 @@ export function MetaImport({ meta }: { meta: Meta }) {
       </div>
 
       {estado.mensaje && (
-        <p className="meta-import__status" role="status">
+        <p className="mt-3 text-[13px] text-muted" role="status">
           {estado.mensaje}
         </p>
       )}
       {estado.error && (
-        <p className="alert alert--error" role="alert">
+        <p className={cx(alert.error, 'mt-3')} role="alert">
           {estado.error}
         </p>
       )}

@@ -97,14 +97,18 @@ test('resume la colección en monedas y países', () => {
   ]
   renderPage()
 
-  expect(screen.getByText(/3 monedas · 2 países/)).toBeInTheDocument()
+  const resumen = screen.getByRole('list', { name: 'Resumen' })
+  expect(resumen).toHaveTextContent('3 monedas')
+  expect(resumen).toHaveTextContent('2 países')
 })
 
 test('usa el singular cuando hay una sola moneda de un solo país', () => {
   entries = [entry()]
   renderPage()
 
-  expect(screen.getByText(/1 moneda · 1 país/)).toBeInTheDocument()
+  const resumen = screen.getByRole('list', { name: 'Resumen' })
+  expect(resumen).toHaveTextContent('1 moneda')
+  expect(resumen).toHaveTextContent('1 país')
 })
 
 test('filtra la colección con el buscador', async () => {
@@ -225,13 +229,13 @@ test('empieza en grilla y permite cambiar a lista', async () => {
   const grilla = screen.getByRole('button', { name: 'Ver en grilla' })
   const lista = screen.getByRole('button', { name: 'Ver en lista' })
   expect(grilla).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByRole('list', { name: '' }).className).not.toContain('coin-grid--list')
+  expect(document.querySelector('[data-view="list"]')).not.toBeInTheDocument()
 
   await user.click(lista)
 
   expect(lista).toHaveAttribute('aria-pressed', 'true')
   expect(grilla).toHaveAttribute('aria-pressed', 'false')
-  expect(document.querySelector('.coin-grid--list')).toBeInTheDocument()
+  expect(document.querySelector('[data-view="list"]')).toBeInTheDocument()
   // Las monedas siguen ahí: cambia la forma de verlas, no el filtro.
   expect(screen.getByText('1 Peso')).toBeInTheDocument()
   expect(screen.getByText('2 Pence')).toBeInTheDocument()

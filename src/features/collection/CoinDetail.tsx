@@ -5,6 +5,20 @@ import { GRADES, gradeLabel, type GradeCode } from "../../lib/grades";
 import { CloseIcon, ExternalIcon } from "../shell/icons";
 import { Dropdown } from "../shell/Dropdown";
 import type { CollectionEntry } from "./useCollection";
+import {
+  alert,
+  button,
+  cx,
+  dialog,
+  dialogActions,
+  dialogBackdrop,
+  field,
+  hint,
+  iconButton,
+  input,
+  label,
+  linkButton,
+} from "../../ui/classes";
 import { useSaveItem } from "./useSaveItem";
 
 interface Props {
@@ -103,21 +117,21 @@ export function CoinDetail({ entry, onClose }: Props) {
   }
 
   return (
-    <div className="dialog-backdrop" onMouseDown={onClose}>
+    <div className={dialogBackdrop} onMouseDown={onClose}>
       <div
-        className="dialog dialog--wide"
+        className={cx(dialog, "max-h-[calc(100dvh-2rem)] max-w-115 overflow-y-auto")}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="detail__head">
-          <h2 className="dialog__title" id={titleId}>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="pt-2 text-xl" id={titleId}>
             {entry.title}
           </h2>
           <button
             type="button"
-            className="icon-btn"
+            className={cx(iconButton, "-mt-1 -mr-2")}
             aria-label="Cerrar la ficha"
             ref={closeRef}
             onClick={onClose}
@@ -127,30 +141,44 @@ export function CoinDetail({ entry, onClose }: Props) {
         </div>
 
         {entry.thumbnail && (
-          <div className="detail__faces">
-            <img src={entry.thumbnail} alt="" width={96} height={96} />
+          <div className="mt-4 flex gap-3 rounded-card bg-coin-sky p-4">
+            <img
+              className="size-24 rounded-full object-cover shadow-[0_8px_18px_-8px_rgb(17_46_70/50%)]"
+              src={entry.thumbnail}
+              alt=""
+              width={96}
+              height={96}
+            />
             {entry.thumbnailBack && (
-              <img src={entry.thumbnailBack} alt="" width={96} height={96} />
+              <img
+                className="size-24 rounded-full object-cover shadow-[0_8px_18px_-8px_rgb(17_46_70/50%)]"
+                src={entry.thumbnailBack}
+                alt=""
+                width={96}
+                height={96}
+              />
             )}
           </div>
         )}
 
         {facts.length > 0 && (
-          <dl className="detail__facts">
+          <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-x-3 gap-y-4">
             {facts.map((fact) => (
-              <div className="detail__fact" key={fact.label}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
+              <div key={fact.label}>
+                <dt className="text-xs font-semibold tracking-wider text-muted uppercase">
+                  {fact.label}
+                </dt>
+                <dd className="mt-0.5 text-[15px] font-medium text-heading">{fact.value}</dd>
               </div>
             ))}
           </dl>
         )}
 
-        <form className="detail__value" onSubmit={handleSubmit}>
-          <h3 className="detail__subtitle">Lo que puedes corregir</h3>
+        <form className="mt-6 flex flex-col gap-4 border-t border-border pt-5" onSubmit={handleSubmit}>
+          <h3 className="text-[17px]">Lo que puedes corregir</h3>
 
-          <div className="field">
-            <label className="field__label" htmlFor={`grado-${entry.id}`}>
+          <div className={field}>
+            <label className={label} htmlFor={`grado-${entry.id}`}>
               Estado de conservación
             </label>
             <Dropdown
@@ -167,13 +195,13 @@ export function CoinDetail({ entry, onClose }: Props) {
             />
           </div>
 
-          <div className="detail__value-row">
-            <div className="field">
-              <label className="field__label" htmlFor={`valor-${entry.id}`}>
+          <div className="flex gap-3">
+            <div className={cx(field, "flex-1")}>
+              <label className={label} htmlFor={`valor-${entry.id}`}>
                 Valor estimado
               </label>
               <input
-                className="input"
+                className={input}
                 id={`valor-${entry.id}`}
                 inputMode="decimal"
                 value={amount}
@@ -182,8 +210,8 @@ export function CoinDetail({ entry, onClose }: Props) {
               />
             </div>
 
-            <div className="field detail__currency">
-              <label className="field__label" htmlFor={`moneda-${entry.id}`}>
+            <div className={cx(field, "w-26 shrink-0")}>
+              <label className={label} htmlFor={`moneda-${entry.id}`}>
                 Moneda
               </label>
               <Dropdown
@@ -196,22 +224,22 @@ export function CoinDetail({ entry, onClose }: Props) {
           </div>
 
           {save.error && (
-            <p className="alert alert--error" role="alert">
+            <p className={alert.error} role="alert">
               {(save.error as Error).message}
             </p>
           )}
 
           {entry.value?.at && !save.isSuccess && (
-            <p className="field__hint">
+            <p className={hint}>
               Anotada el {formatDate(entry.value.at)}
               {entry.value.source ? ` · ${entry.value.source}` : ""}
             </p>
           )}
-          {save.isSuccess && <p className="field__hint">Cambios guardados.</p>}
+          {save.isSuccess && <p className={hint}>Cambios guardados.</p>}
 
-          <div className="dialog__actions">
+          <div className={cx(dialogActions, "mt-2")}>
             <a
-              className="link-btn detail__numista"
+              className={cx(linkButton, "mr-auto")}
               href={numistaTypeUrl({ id: entry.numistaId })}
               target="_blank"
               rel="noreferrer"
@@ -220,7 +248,7 @@ export function CoinDetail({ entry, onClose }: Props) {
             </a>
             <button
               type="submit"
-              className="btn btn--primary"
+              className={button.primary}
               disabled={save.isPending}
             >
               {save.isPending ? "Guardando…" : "Guardar"}

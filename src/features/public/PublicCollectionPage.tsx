@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../shell/PageHeader'
-import { SearchIcon } from '../shell/icons'
+import { EmptyState } from '../shell/EmptyState'
 import { Dropdown } from '../shell/Dropdown'
 import { CoinCard } from '../collection/CoinCard'
+import { CoinGrid, CoinGridItem } from '../collection/CoinGrid'
+import { collectionStats } from '../collection/collectionStats'
+import { ContinentFilter, SearchBox } from '../collection/CollectionFilters'
 import {
   continentTallies,
   countryTallies,
@@ -12,10 +15,7 @@ import {
   sortEntries,
 } from '../collection/collectionData'
 import { usePublicCollection } from './usePublicCollection'
-
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`
-}
+import { alert, cx, notice, page } from '../../ui/classes'
 
 /**
  * La vitrina abierta: la colección en modo lectura, sin sesión.
@@ -68,109 +68,70 @@ export function PublicCollectionPage() {
   // El contenedor `.app` y el pie los pone `PublicShell`, que es de quien
   // cuelgan las dos secciones de la vitrina.
   return (
-    <main className="app__main">
-      <div className="page-hero">
-        <PageHeader
-          title="Una colección de monedas"
-          subtitle={
-            data && (
-              <>
-                {plural(entries.length, 'moneda', 'monedas')} ·{' '}
-                {plural(allCountries.length, 'país', 'países')}
-              </>
-            )
-          }
-        />
+    <main className={page}>
+      <PageHeader
+        title="Monedas del mundo"
+        stats={data ? collectionStats(entries.length, allCountries.length, continents.length) : undefined}
+      />
 
-        {data && continents.length > 1 && (
-          <div className="continent-filter" role="group" aria-label="Filtrar por continente">
-            <button
-              type="button"
-              className="continent-filter__option"
-              aria-pressed={!continent}
-              onClick={() => handleContinentChange(null)}
-            >
-              Todos
-            </button>
-            {continents.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className="continent-filter__option"
-                aria-pressed={continent === item.label}
-                onClick={() =>
-                  handleContinentChange(continent === item.label ? null : item.label)
-                }
-              >
-                {item.label} <span className="continent-filter__count">{item.count}</span>
-              </button>
-            ))}
-          </div>
-        )}
+      {data && continents.length > 1 && (
+        <ContinentFilter continents={continents} selected={continent} onChange={handleContinentChange} />
+      )}
 
-        {data && entries.length > 0 && (
-          <div className="filters">
-            <div className="searchbox">
-              <span className="searchbox__icon">
-                <SearchIcon size={18} />
-              </span>
-              <input
-                className="searchbox__input"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar en la colección…"
-                aria-label="Buscar en la colección"
-              />
-            </div>
-            <Dropdown
-              className="dropdown--pill filters__country"
-              ariaLabel="Filtrar por país"
-              value={country ?? ''}
-              onChange={(value) => setParam('pais', value)}
-              options={[
-                { value: '', label: 'Todas' },
-                ...countries.map((item) => ({
-                  value: item.name,
-                  label: item.name,
-                  hint: String(item.count),
-                })),
-              ]}
-            />
-          </div>
-        )}
-      </div>
+      {data && entries.length > 0 && (
+        <div className="mb-5 flex gap-2">
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            placeholder="Buscar en la colección…"
+            label="Buscar en la colección"
+          />
+          <Dropdown
+            variant="pill"
+            className="w-auto max-w-[42%] shrink-0"
+            ariaLabel="Filtrar por país"
+            value={country ?? ''}
+            onChange={(value) => setParam('pais', value)}
+            options={[
+              { value: '', label: 'Todas' },
+              ...countries.map((item) => ({
+                value: item.name,
+                label: item.name,
+                hint: String(item.count),
+              })),
+            ]}
+          />
+        </div>
+      )}
 
-      {isLoading && <p className="notice">Cargando colección…</p>}
+      {isLoading && <p className={notice}>Cargando colección…</p>}
       {error && (
-        <p className="alert alert--error" role="alert">
+        <p className={cx(alert.error, 'mb-4')} role="alert">
           {(error as Error).message}
         </p>
       )}
 
       {data && entries.length === 0 && (
-        <div className="notice">
-          <p className="notice__title">Todavía no hay monedas</p>
-          <p>Vuelve más adelante: la vitrina se va llenando de a poco.</p>
-        </div>
+        <EmptyState title="Todavía no hay monedas">
+          Vuelve más adelante: la vitrina se va llenando de a poco.
+        </EmptyState>
       )}
 
       {data && entries.length > 0 && visible.length === 0 && (
-        <div className="notice">
-          <p className="notice__title">Ninguna moneda coincide</p>
-          <p>Prueba con otro texto o quita los filtros.</p>
-        </div>
+        <EmptyState title="Ninguna moneda coincide">
+          Prueba con otro texto o quita los filtros.
+        </EmptyState>
       )}
 
       {visible.length > 0 && (
-        <ul className="coin-grid">
+        <CoinGrid>
           {visible.map((entry) => (
-            <li key={entry.id}>
+            <CoinGridItem key={entry.id}>
               {/* Sin acciones: la tarjeta queda en modo lectura. */}
               <CoinCard entry={entry} />
-            </li>
+            </CoinGridItem>
           ))}
-        </ul>
+        </CoinGrid>
       )}
     </main>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { button, cx, dialog, dialogActions, dialogBackdrop } from '../../ui/classes'
 
 interface Props {
   title: string
@@ -43,9 +44,9 @@ export function ConfirmDialog({
   }, [onCancel])
 
   return (
-    <div className="dialog-backdrop" onMouseDown={onCancel}>
+    <div className={dialogBackdrop} onMouseDown={onCancel}>
       <div
-        className="dialog"
+        className={cx(dialog, 'max-w-95')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -53,22 +54,22 @@ export function ConfirmDialog({
         // El clic dentro no debe cerrar: el fondo es quien cancela.
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <h2 className="dialog__title" id={titleId}>
+        <h2 className="text-xl" id={titleId}>
           {title}
         </h2>
         {description && (
-          <p className="dialog__text" id={descriptionId}>
+          <p className="mt-2 text-[15px] text-muted" id={descriptionId}>
             {description}
           </p>
         )}
 
-        <div className="dialog__actions">
-          <button type="button" className="btn btn--ghost" ref={cancelRef} onClick={onCancel}>
+        <div className={cx(dialogActions, 'mt-6')}>
+          <button type="button" className={button.ghost} ref={cancelRef} onClick={onCancel}>
             {cancelLabel}
           </button>
           <button
             type="button"
-            className="btn btn--danger"
+            className={button.danger}
             onClick={onConfirm}
             disabled={isWorking}
           >

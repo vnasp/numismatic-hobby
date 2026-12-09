@@ -152,7 +152,7 @@ test('cruza dos gráficos: al elegir un continente el resto se recalcula', async
   await user.click(screen.getByRole('button', { name: /^América/ }))
 
   // La cifra de arriba pasa a decir cuántas de las tres quedaron.
-  const cifra = screen.getByText('de 3 monedas').closest('.figure')!
+  const cifra = screen.getByText('de 3 monedas').closest('[data-figure]')!
   expect(cifra).toHaveTextContent('2')
 })
 
@@ -266,7 +266,7 @@ test('sin sesión también se puede cruzar lo que sí se muestra', async () => {
 
   await user.click(screen.getByRole('button', { name: /^América/ }))
 
-  expect(screen.getByText('de 3 monedas').closest('.figure')).toHaveTextContent('2')
+  expect(screen.getByText('de 3 monedas').closest('[data-figure]')).toHaveTextContent('2')
 })
 
 test('el encabezado cambia con la sesión', () => {
@@ -302,7 +302,7 @@ test('con sesión, /stats lleva la barra de cuatro secciones y el botón de agre
   const barra = screen.getByRole('navigation', { name: 'Secciones' })
   expect(barra).toHaveTextContent('Países')
   expect(screen.getByRole('link', { name: /agregar moneda/i })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Estadísticas' })).toHaveClass('tabbar__tab--active')
+  expect(screen.getByRole('link', { name: 'Estadísticas' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('sin sesión, /stats lleva la barra de la vitrina: dos secciones y sin agregar', () => {

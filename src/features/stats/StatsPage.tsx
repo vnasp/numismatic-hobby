@@ -11,6 +11,7 @@ import { StatsView } from './StatsView'
 import { downloadCsv } from './collectionCsv'
 import { applyStatsFilter, isFilterActive, useStatsFilter } from './statsFilter'
 import type { CollectionEntry } from '../collection/useCollection'
+import { button } from '../../ui/classes'
 
 /**
  * La descarga.
@@ -27,14 +28,14 @@ function ExportButton({ entries }: { entries: CollectionEntry[] }) {
   if (visible.length === 0) return null
 
   return (
-    <div className="stats__export">
-      <button type="button" className="btn btn--ghost" onClick={() => downloadCsv(visible)}>
+    <div>
+      <button type="button" className={button.secondary} onClick={() => downloadCsv(visible)}>
         <DownloadIcon size={18} />
         {isFilterActive(filter)
           ? `Exportar estas ${visible.length} a CSV`
           : `Exportar la colección a CSV (${visible.length})`}
       </button>
-      <p className="stats__export-hint">
+      <p className="mt-1 text-[13px] text-muted">
         Una fila por moneda, con la valoración y todo lo que la vitrina no muestra.
       </p>
     </div>
