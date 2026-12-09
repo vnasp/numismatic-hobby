@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { StatsPage, StatsShell } from './StatsPage'
@@ -207,11 +207,29 @@ test('con un cruce armado, la descarga dice que baja sólo ese cruce', async () 
 })
 
 test('cada gráfico deja sus números también en una tabla', () => {
-  entries = [entry({ continent: 'América' }), entry({ continent: 'Europa' })]
+  entries = [
+    entry({ continent: 'América', gregorianYear: 1920 }),
+    entry({ continent: 'Europa', gregorianYear: 1990 }),
+  ]
   renderStats()
 
   // Un gráfico es una forma de leer, no la única.
   expect(screen.getAllByText('Ver los números').length).toBeGreaterThan(0)
+})
+
+test('la dona lleva los números en su leyenda y no repite la tabla', () => {
+  entries = [
+    entry({ continent: 'América' }),
+    entry({ continent: 'América' }),
+    entry({ continent: 'América' }),
+    entry({ continent: 'Europa' }),
+  ]
+  renderStats()
+
+  const card = screen.getByRole('heading', { name: 'Por continente' }).closest('section')!
+  expect(within(card).getByRole('button', { name: /^América\s*3\s*75 %$/ })).toBeInTheDocument()
+  expect(within(card).getByRole('button', { name: /^Europa\s*1\s*25 %$/ })).toBeInTheDocument()
+  expect(within(card).queryByText('Ver los números')).not.toBeInTheDocument()
 })
 
 /* -------------------------------------------------------------------------

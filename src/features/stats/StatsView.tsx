@@ -339,18 +339,13 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
           )}
 
           {continentData.length > 1 && (
-            <ChartCard title="Por continente" data={continentData} column="Continente">
+            <ChartCard title="Por continente" data={continentData} column="Continente" table={false}>
               <DonutChart
                 data={continentData}
                 selected={filter.continent}
                 onSelect={(value) => toggle('continent', value)}
                 total={continentData.reduce((sum, d) => sum + d.count, 0)}
                 totalLabel="Monedas"
-              />
-              <ChartLegend
-                data={continentData}
-                selected={filter.continent}
-                onSelect={(value) => toggle('continent', value)}
               />
             </ChartCard>
           )}
