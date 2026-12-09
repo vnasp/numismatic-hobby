@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AccountMenu } from '../shell/AccountMenu'
 import { PageHeader } from '../shell/PageHeader'
-import { GridIcon, ListIcon, SearchIcon } from '../shell/icons'
+import { GridIcon, ListIcon } from '../shell/icons'
+import { EmptyState } from '../shell/EmptyState'
+import { alert, cx, eyebrow, notice, page } from '../../ui/classes'
 import { Dropdown } from '../shell/Dropdown'
 import {
   SORT_OPTIONS,
@@ -20,6 +22,9 @@ import { useDeleteItem } from './useDeleteItem'
 import { ConfirmDialog } from '../shell/ConfirmDialog'
 import { CoinDetail } from './CoinDetail'
 import { CoinCard } from './CoinCard'
+import { CoinGrid, CoinGridItem } from './CoinGrid'
+import { collectionStats } from './collectionStats'
+import { ContinentFilter, SearchBox } from './CollectionFilters'
 
 /** "1 moneda" / "4 monedas": el contador del encabezado se lee, no se abrevia. */
 function plural(count: number, one: string, many: string) {
@@ -105,174 +110,137 @@ export function CollectionPage() {
   const isFiltered = Boolean(query || country || continent)
 
   return (
-    <main className="app__main">
-      <div className="page-hero">
-        <PageHeader
-          title="Mi colección"
-          subtitle={
-            data && (
-              <>
-                {plural(entries.length, 'moneda', 'monedas')} ·{' '}
-                {plural(allCountries.length, 'país', 'países')}
-              </>
-            )
-          }
-          action={<AccountMenu />}
-        />
+    <main className={page}>
+      <PageHeader
+        title="Mi colección"
+        stats={data ? collectionStats(entries.length, allCountries.length, continents.length) : undefined}
+        action={<AccountMenu />}
+      />
 
-        {data && continents.length > 1 && (
-          <div className="continent-filter" role="group" aria-label="Filtrar por continente">
-            <button
-              type="button"
-              className="continent-filter__option"
-              aria-pressed={!continent}
-              onClick={() => handleContinentChange(null)}
-            >
-              Todos
-            </button>
-            {continents.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className="continent-filter__option"
-                aria-pressed={continent === item.label}
-                onClick={() => handleContinentChange(continent === item.label ? null : item.label)}
-              >
-                {item.label} <span className="continent-filter__count">{item.count}</span>
-              </button>
-            ))}
+      {data && continents.length > 1 && (
+        <ContinentFilter continents={continents} selected={continent} onChange={handleContinentChange} />
+      )}
+
+      {/* Buscador, país, orden y vista: apilados en el celular y en una sola
+          fila desde tablet, donde sobra ancho. */}
+      <div className="contents md:mb-5 md:flex md:items-center md:gap-3">
+        {data && entries.length > 0 && (
+          <div className="mb-3 flex gap-2 md:mb-0 md:min-w-0 md:flex-1">
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              placeholder="Buscar en mi colección…"
+              label="Buscar en mi colección"
+            />
+            <Dropdown
+              variant="pill"
+              className="w-auto max-w-[42%] shrink-0"
+              ariaLabel="Filtrar por país"
+              value={country ?? ''}
+              onChange={handleCountryChange}
+              options={[
+                { value: '', label: 'Todas' },
+                ...countries.map((item) => ({
+                  value: item.name,
+                  label: item.name,
+                  hint: String(item.count),
+                })),
+              ]}
+            />
           </div>
         )}
 
-        <div className="toolbar">
-          {data && entries.length > 0 && (
-            <div className="filters">
-              <div className="searchbox">
-                <span className="searchbox__icon">
-                  <SearchIcon size={18} />
-                </span>
-                <input
-                  className="searchbox__input"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar en mi colección…"
-                  aria-label="Buscar en mi colección"
-                />
-              </div>
-              <Dropdown
-                className="dropdown--pill filters__country"
-                ariaLabel="Filtrar por país"
-                value={country ?? ''}
-                onChange={handleCountryChange}
-                options={[
-                  { value: '', label: 'Todas' },
-                  ...countries.map((item) => ({
-                    value: item.name,
-                    label: item.name,
-                    hint: String(item.count),
-                  })),
-                ]}
-              />
-            </div>
-          )}
+        {data && entries.length > 1 && (
+          <div className="mb-5 flex items-center gap-2 md:mb-0 md:shrink-0">
+            <label className="text-sm font-medium whitespace-nowrap text-muted" htmlFor="orden">
+              Ordenar
+            </label>
+            <Dropdown
+              id="orden"
+              variant="pill"
+              className="min-w-0 flex-1 md:min-w-55 md:flex-none"
+              value={sort}
+              onChange={handleSortChange}
+              options={SORT_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+              }))}
+            />
 
-          {data && entries.length > 1 && (
-            <div className="sort-bar">
-              <label className="sort-bar__label" htmlFor="orden">
-                Ordenar
-              </label>
-              <Dropdown
-                id="orden"
-                className="dropdown--pill sort-bar__select"
-                value={sort}
-                onChange={handleSortChange}
-                options={SORT_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
-              />
-
-              <div className="view-switch" role="group" aria-label="Forma de ver la colección">
+            <div
+              className="flex shrink-0 gap-0.5 rounded-pill border border-border bg-surface p-0.5 shadow-card"
+              role="group"
+              aria-label="Forma de ver la colección"
+            >
+              {(
+                [
+                  ['grilla', 'Ver en grilla', GridIcon],
+                  ['lista', 'Ver en lista', ListIcon],
+                ] as const
+              ).map(([value, label, Icon]) => (
                 <button
+                  key={value}
                   type="button"
-                  className="view-switch__option"
-                  aria-pressed={view === 'grilla'}
-                  aria-label="Ver en grilla"
-                  onClick={() => handleViewChange('grilla')}
+                  className={cx(
+                    'grid h-9.5 w-10 place-items-center rounded-pill transition-colors',
+                    view === value ? 'bg-primary-600 text-white' : 'text-muted hover:text-heading',
+                  )}
+                  aria-pressed={view === value}
+                  aria-label={label}
+                  onClick={() => handleViewChange(value)}
                 >
-                  <GridIcon size={18} />
+                  <Icon size={18} />
                 </button>
-                <button
-                  type="button"
-                  className="view-switch__option"
-                  aria-pressed={view === 'lista'}
-                  aria-label="Ver en lista"
-                  onClick={() => handleViewChange('lista')}
-                >
-                  <ListIcon size={18} />
-                </button>
-              </div>
+              ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {isLoading && <p className="notice">Cargando colección…</p>}
-      {error && (
-        <p className="alert alert--error" role="alert">
-          {(error as Error).message}
-        </p>
-      )}
-      {deleteItem.error && (
-        <p className="alert alert--error" role="alert">
-          {(deleteItem.error as Error).message}
-        </p>
-      )}
-      {toggleFavorite.error && (
-        <p className="alert alert--error" role="alert">
-          {(toggleFavorite.error as Error).message}
-        </p>
+      {isLoading && <p className={notice}>Cargando colección…</p>}
+      {[error, deleteItem.error, toggleFavorite.error].map(
+        (problem, index) =>
+          problem && (
+            <p key={index} className={cx(alert.error, 'mb-4')} role="alert">
+              {(problem as Error).message}
+            </p>
+          ),
       )}
 
       {data && entries.length === 0 && (
-        <div className="notice">
-          <p className="notice__title">Tu vitrina está vacía</p>
-          <p>
-            Todavía no tienes monedas registradas. Empieza agregando una por su
-            número KM.
-          </p>
-        </div>
+        <EmptyState title="Tu vitrina está vacía">
+          Todavía no tienes monedas registradas. Empieza agregando una por su número KM.
+        </EmptyState>
       )}
 
       {data && entries.length > 0 && visible.length === 0 && (
-        <div className="notice">
-          <p className="notice__title">Ninguna moneda coincide</p>
-          <p>Prueba con otro texto o quita los filtros de continente y país.</p>
-        </div>
+        <EmptyState title="Ninguna moneda coincide">
+          Prueba con otro texto o quita los filtros de continente y país.
+        </EmptyState>
       )}
 
       {visible.length > 0 && (
         <>
           {isFiltered && (
-            <p className="eyebrow filters__count">
+            <p className={cx(eyebrow, 'mb-3')}>
               {plural(visible.length, 'coincidencia', 'coincidencias')}
             </p>
           )}
-          <ul className={`coin-grid${view === 'lista' ? ' coin-grid--list' : ''}`}>
+          <CoinGrid layout={view === 'lista' ? 'list' : 'grid'}>
             {visible.map((entry) => (
-              <li key={entry.id}>
+              <CoinGridItem key={entry.id} layout={view === 'lista' ? 'list' : 'grid'}>
                 <CoinCard
                   entry={entry}
+                  layout={view === 'lista' ? 'list' : 'grid'}
                   onToggleFavorite={(item) =>
                     toggleFavorite.mutate({ id: item.id, isFavorite: !item.isFavorite })
                   }
                   onDelete={setPendingDelete}
                   onOpen={setDetail}
                 />
-              </li>
+              </CoinGridItem>
             ))}
-          </ul>
+          </CoinGrid>
         </>
       )}
       {detail && (
@@ -297,7 +265,6 @@ export function CollectionPage() {
           }}
         />
       )}
-
     </main>
   )
 }

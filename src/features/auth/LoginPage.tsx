@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from './AuthProvider'
+import { FlightPath } from '../shell/FlightPath'
+import { alert, block, button, card, cx, field, form, input, label, linkButton } from '../../ui/classes'
 
 type Mode = 'signIn' | 'signUp'
 
@@ -101,19 +103,32 @@ export function LoginPage() {
   }
 
   return (
-    <div className="app">
-      <main className="auth">
-        <div className="auth__brand">
-          <h1>Mi Colección de Monedas</h1>
+    <div className="flex w-full flex-1 flex-col">
+      <main className="mx-auto flex w-full max-w-100 flex-1 flex-col justify-center gap-5 px-4 pt-8 pb-16">
+        <div className="relative overflow-hidden rounded-modal bg-secondary-50 shadow-card animate-fade-up">
+          <img
+            className="absolute inset-0 size-full object-cover object-[78%_60%]"
+            src="/banner-numavia-sm.webp"
+            alt=""
+            decoding="async"
+          />
+          <div
+            className="absolute inset-0 bg-linear-to-r from-background/95 via-background/60 to-background/0"
+            aria-hidden="true"
+          />
+          <FlightPath className="pointer-events-none absolute top-2 right-4 w-28 text-secondary-500" />
+          <div className="relative px-6 pt-16 pb-7">
+            <h1 className="max-w-[12ch] text-[30px]">Mi Colección de Monedas</h1>
+          </div>
         </div>
 
-        <form className="form card" onSubmit={handleSubmit}>
-          <div className="field">
-            <label className="field__label" htmlFor="email">
+        <form className={cx(form, card, 'animate-fade-up [animation-delay:80ms]')} onSubmit={handleSubmit}>
+          <div className={field}>
+            <label className={label} htmlFor="email">
               Correo electrónico
             </label>
             <input
-              className="input"
+              className={input}
               id="email"
               type="email"
               inputMode="email"
@@ -124,12 +139,12 @@ export function LoginPage() {
             />
           </div>
 
-          <div className="field">
-            <label className="field__label" htmlFor="password">
+          <div className={field}>
+            <label className={label} htmlFor="password">
               Contraseña
             </label>
             <input
-              className="input"
+              className={input}
               id="password"
               type="password"
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
@@ -140,24 +155,24 @@ export function LoginPage() {
             />
           </div>
 
-          <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
+          <button type="submit" className={cx(button.primary, block)} disabled={submitting}>
             {isSignUp ? 'Crear cuenta' : 'Iniciar sesión'}
           </button>
         </form>
 
-        <p className="auth__switch">
-          <button type="button" className="link-btn" onClick={toggleMode}>
+        <p className="text-center">
+          <button type="button" className={linkButton} onClick={toggleMode}>
             {isSignUp ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Crear cuenta'}
           </button>
         </p>
 
         {info && (
-          <p className="alert alert--info" role="status">
+          <p className={alert.info} role="status">
             {info}
           </p>
         )}
         {error && (
-          <p className="alert alert--error" role="alert">
+          <p className={alert.error} role="alert">
             {error}
           </p>
         )}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { GRADES, gradeLabel, type GradeCode } from '../../lib/grades'
 import { Dropdown } from '../shell/Dropdown'
+import { block, button, card, cx, field, form, input, label, textarea } from '../../ui/classes'
 
 export interface ItemFormValues {
   grade: GradeCode | null
@@ -45,9 +46,9 @@ export function ItemForm({
   }
 
   return (
-    <form className="form card" onSubmit={handleSubmit}>
-      <div className="field">
-        <label className="field__label" htmlFor="grade">
+    <form className={cx(form, card)} onSubmit={handleSubmit}>
+      <div className={field}>
+        <label className={label} htmlFor="grade">
           Estado de conservación
         </label>
         <Dropdown
@@ -61,24 +62,24 @@ export function ItemForm({
         />
       </div>
 
-      <div className="field">
-        <label className="field__label" htmlFor="conditionNotes">
+      <div className={field}>
+        <label className={label} htmlFor="conditionNotes">
           Observaciones sobre la conservación
         </label>
         <input
-          className="input"
+          className={input}
           id="conditionNotes"
           value={conditionNotes}
           onChange={(e) => setConditionNotes(e.target.value)}
         />
       </div>
 
-      <div className="field">
-        <label className="field__label" htmlFor="location">
+      <div className={field}>
+        <label className={label} htmlFor="location">
           Ubicación física
         </label>
         <input
-          className="input"
+          className={input}
           id="location"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
@@ -86,19 +87,19 @@ export function ItemForm({
         />
       </div>
 
-      <div className="field">
-        <label className="field__label" htmlFor="notes">
+      <div className={field}>
+        <label className={label} htmlFor="notes">
           Notas
         </label>
         <textarea
-          className="textarea"
+          className={textarea}
           id="notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
       </div>
 
-      <button type="submit" className="btn btn--primary btn--block" disabled={isSaving}>
+      <button type="submit" className={cx(button.primary, block)} disabled={isSaving}>
         {isSaving ? pendingLabel : submitLabel}
       </button>
     </form>

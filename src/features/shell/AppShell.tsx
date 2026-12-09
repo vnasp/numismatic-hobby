@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { TabBar } from './TabBar'
+import { tabbedShell } from '../../ui/classes'
 
 /**
  * Armazón de las cuatro secciones con pestañas. `/agregar` queda fuera a
@@ -8,7 +9,7 @@ import { TabBar } from './TabBar'
  */
 export function AppShell() {
   return (
-    <div className="app app--tabbed">
+    <div className={tabbedShell}>
       <Outlet />
       <TabBar />
     </div>

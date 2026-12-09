@@ -50,7 +50,7 @@ test('muestra la colección sin pedir sesión', () => {
 
   expect(screen.getByText('1 Peso')).toBeInTheDocument()
   expect(screen.getByText('10 Pesos')).toBeInTheDocument()
-  expect(screen.getByText(/2 monedas/)).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'Resumen' })).toHaveTextContent('2 monedas')
 })
 
 test('no ofrece nada de editar: es una vitrina, no la colección propia', () => {

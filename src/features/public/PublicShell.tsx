@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import { TabBar, type Tab } from '../shell/TabBar'
 import { ChartIcon, CoinsIcon } from '../shell/icons'
+import { tabbedShell } from '../../ui/classes'
 
 /** Las dos secciones de la vitrina: la colección es la raíz del sitio. */
 const PUBLIC_TABS: Tab[] = [
@@ -17,7 +18,7 @@ const PUBLIC_TABS: Tab[] = [
  */
 export function PublicShell() {
   return (
-    <div className="app app--tabbed">
+    <div className={tabbedShell}>
       <Outlet />
       <TabBar tabs={PUBLIC_TABS} add={false} />
     </div>

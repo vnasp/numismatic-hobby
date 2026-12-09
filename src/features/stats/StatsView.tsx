@@ -30,6 +30,16 @@ import {
   type StatsDimension,
   type StatsFilter,
 } from './statsFilter'
+import { alert, card, cx, notice, noticeTitle, pageStack } from '../../ui/classes'
+
+/* Auto-ajuste y no columnas fijas: con sesión se suma una cuarta cifra, y
+   con tres fijas quedaba sola en su fila. */
+const figures = 'grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-3'
+const figure =
+  'flex flex-col items-center gap-1.5 rounded-card border border-border bg-surface px-2 py-4 text-center shadow-card'
+/* El valor no lleva tamaño propio: depende de qué tan largo es el dato. */
+const figureValue = 'font-display leading-none font-extrabold tracking-tight text-primary-700'
+const figureLabel = 'text-[11px] font-semibold tracking-[0.08em] text-muted uppercase'
 
 interface Props {
   entries: CollectionEntry[]
@@ -247,19 +257,19 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
   }
 
   return (
-    <main className="app__main stack">
-      <div className="page-hero">{header}</div>
+    <main className={pageStack}>
+      {header}
 
-      {isLoading && <p className="notice">Cargando colección…</p>}
+      {isLoading && <p className={notice}>Cargando colección…</p>}
       {error != null && (
-        <p className="alert alert--error" role="alert">
+        <p className={alert.error} role="alert">
           {(error as Error).message}
         </p>
       )}
 
       {!isLoading && entries.length === 0 && !error && (
-        <div className="notice">
-          <p className="notice__title">Todavía no hay nada que contar</p>
+        <div className={notice}>
+          <p className={noticeTitle}>Todavía no hay nada que contar</p>
           <p>Las estadísticas aparecen en cuanto haya monedas en la colección.</p>
         </div>
       )}
@@ -268,27 +278,27 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
         <>
           <StatsFilterBar {...filterProps} />
 
-          <ul className="figures">
-            <li className="figure">
-              <span className="figure__value">{visible.length}</span>
-              <span className="figure__label">
+          <ul className={figures}>
+            <li data-figure className={figure}>
+              <span className={cx(figureValue, 'text-3xl')}>{visible.length}</span>
+              <span className={figureLabel}>
                 {visible.length === entries.length ? 'Monedas' : `de ${entries.length} monedas`}
               </span>
             </li>
-            <li className="figure">
-              <span className="figure__value">{visibleCountries}</span>
-              <span className="figure__label">{visibleCountries === 1 ? 'País' : 'Países'}</span>
+            <li data-figure className={figure}>
+              <span className={cx(figureValue, 'text-3xl')}>{visibleCountries}</span>
+              <span className={figureLabel}>{visibleCountries === 1 ? 'País' : 'Países'}</span>
             </li>
-            <li className="figure">
-              <span className="figure__value figure__value--range">
+            <li data-figure className={figure}>
+              <span className={cx(figureValue, 'text-xl whitespace-nowrap tabular-nums')}>
                 {visibleRange ? `${visibleRange.from}–${visibleRange.to}` : '—'}
               </span>
-              <span className="figure__label">Años</span>
+              <span className={figureLabel}>Años</span>
             </li>
             {showPrivate && (
-              <li className="figure">
-                <span className="figure__value">{favorites}</span>
-                <span className="figure__label">Favoritas</span>
+              <li data-figure className={figure}>
+                <span className={cx(figureValue, 'text-3xl')}>{favorites}</span>
+                <span className={figureLabel}>Favoritas</span>
               </li>
             )}
           </ul>
@@ -296,8 +306,8 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
           {action}
 
           {visible.length === 0 && (
-            <div className="notice">
-              <p className="notice__title">Ninguna moneda cumple ese cruce</p>
+            <div className={notice}>
+              <p className={noticeTitle}>Ninguna moneda cumple ese cruce</p>
               <p>Quita alguno de los filtros de arriba para volver a ver números.</p>
             </div>
           )}
@@ -306,22 +316,22 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
               valor y valores en distintas monedas. Cada una lleva su total: no
               hay tipo de cambio con que sumarlas. */}
           {showPrivate && (totals.length > 0 || unvalued < visible.length) && (
-            <section className="card stats__section">
-              <h2>Valoración</h2>
-              <ul className="figures">
+            <section className={card}>
+              <h2 className="mb-4">Valoración</h2>
+              <ul className={figures}>
                 {totals.map((total) => (
-                  <li className="figure" key={total.currency}>
-                    <span className="figure__value figure__value--money">
+                  <li data-figure className={figure} key={total.currency}>
+                    <span className={cx(figureValue, 'text-[22px]')}>
                       {formatMoney(total.total, total.currency)}
                     </span>
-                    <span className="figure__label">
+                    <span className={figureLabel}>
                       {plural(total.count, 'moneda valorada', 'monedas valoradas')}
                     </span>
                   </li>
                 ))}
-                <li className="figure">
-                  <span className="figure__value">{unvalued}</span>
-                  <span className="figure__label">Sin valorar</span>
+                <li data-figure className={figure}>
+                  <span className={cx(figureValue, 'text-3xl')}>{unvalued}</span>
+                  <span className={figureLabel}>Sin valorar</span>
                 </li>
               </ul>
             </section>

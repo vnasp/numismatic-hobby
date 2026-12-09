@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { cx, option as optionClass, optionActive, popover } from '../../ui/classes'
 import { ChevronDownIcon } from './icons'
 
 export interface DropdownOption {
@@ -18,6 +19,11 @@ interface Props {
   labelledBy?: string
   id?: string
   className?: string
+  /**
+   * `field` va dentro de un formulario, con el mismo aspecto que un campo de
+   * texto; `pill` va en las barras de filtros y de orden, en píldora.
+   */
+  variant?: 'field' | 'pill'
   /** Qué mostrar si el valor no corresponde a ninguna opción. */
   placeholder?: string
 }
@@ -41,6 +47,7 @@ export function Dropdown({
   labelledBy,
   id,
   className,
+  variant = 'field',
   placeholder = 'Selecciona',
 }: Props) {
   const generatedId = useId()
@@ -120,11 +127,16 @@ export function Dropdown({
   }
 
   return (
-    <div className={`dropdown${className ? ` ${className}` : ''}`} ref={root}>
+    <div className={cx('relative', className)} ref={root}>
       <button
         type="button"
         id={triggerId}
-        className="dropdown__trigger"
+        className={cx(
+          'flex min-h-11 w-full items-center justify-between gap-2 border bg-surface px-3 py-2 text-left text-base leading-snug text-heading transition hover:border-primary-300 aria-expanded:border-primary-500 aria-expanded:ring-4 aria-expanded:ring-primary-500/15 focus-visible:outline-none focus-visible:border-primary-500 focus-visible:ring-4 focus-visible:ring-primary-500/15',
+          variant === 'pill'
+            ? 'rounded-pill border-border pl-4 text-[15px] font-medium shadow-card'
+            : 'rounded-control border-border',
+        )}
         role="combobox"
         aria-controls={listId}
         aria-expanded={open}
@@ -135,19 +147,40 @@ export function Dropdown({
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleKeyDown}
       >
-        <span className="dropdown__value">{selected?.label ?? placeholder}</span>
-        <ChevronDownIcon size={16} />
+        <span className="min-w-0 truncate">{selected?.label ?? placeholder}</span>
+        <span
+          className={cx('shrink-0 text-muted transition-transform duration-200', open && 'rotate-180')}
+        >
+          <ChevronDownIcon size={16} />
+        </span>
       </button>
 
       {open && (
-        <ul className="dropdown__list" id={listId} role="listbox" aria-label={ariaLabel}>
+        <ul
+          className={cx(
+            popover,
+            // Se ancla al borde derecho y crece hacia la izquierda: el
+            // disparador puede ser angosto (el filtro de país lo es) y los
+            // nombres largos no deben cortarse ni salirse de la pantalla.
+            'top-[calc(100%+6px)] right-0 w-max min-w-full max-w-[min(340px,78vw)] origin-top-right',
+          )}
+          id={listId}
+          role="listbox"
+          aria-label={ariaLabel}
+        >
           {options.map((option, index) => (
             <li
               key={option.value}
               id={`${listId}-${index}`}
               role="option"
               aria-selected={option.value === value}
-              className={`dropdown__option${index === active ? ' dropdown__option--active' : ''}`}
+              data-active={index === active || undefined}
+              className={cx(
+                optionClass,
+                'flex items-center justify-between gap-3',
+                index === active && optionActive,
+                option.value === value && 'font-semibold text-primary-700',
+              )}
               // mousedown y no click: el blur del botón cerraría la lista antes
               // de que el clic llegara a la opción.
               onMouseDown={(event) => {
@@ -157,7 +190,9 @@ export function Dropdown({
               onMouseEnter={() => setActive(index)}
             >
               <span>{option.label}</span>
-              {option.hint && <span className="dropdown__hint">{option.hint}</span>}
+              {option.hint && (
+                <span className="font-mono text-[13px] font-normal text-muted">{option.hint}</span>
+              )}
             </li>
           ))}
         </ul>

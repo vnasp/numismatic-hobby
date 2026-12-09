@@ -38,8 +38,8 @@ test('el botón de agregar va entre las dos primeras y las dos últimas seccione
 test('marca como activa sólo la sección en que se está', () => {
   renderTabBar('/paises')
 
-  expect(screen.getByRole('link', { name: 'Países' })).toHaveClass('tabbar__tab--active')
-  expect(screen.getByRole('link', { name: 'Colección' })).not.toHaveClass('tabbar__tab--active')
+  expect(screen.getByRole('link', { name: 'Países' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Colección' })).not.toHaveAttribute('aria-current')
 })
 
 test('la pestaña de colección apunta a la ruta privada, no a la raíz', () => {
@@ -47,5 +47,5 @@ test('la pestaña de colección apunta a la ruta privada, no a la raíz', () => 
 
   const coleccion = screen.getByRole('link', { name: 'Colección' })
   expect(coleccion).toHaveAttribute('href', '/coleccion')
-  expect(coleccion).toHaveClass('tabbar__tab--active')
+  expect(coleccion).toHaveAttribute('aria-current', 'page')
 })

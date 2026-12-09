@@ -4,6 +4,7 @@ import { AccountMenu } from '../shell/AccountMenu'
 import { PageHeader } from '../shell/PageHeader'
 import { useMeta, type MetaSlot } from './useMeta'
 import { MetaImport } from './MetaImport'
+import { alert, card, cx, linkButton, notice, noticeTitle, pageStack } from '../../ui/classes'
 
 /** El rango en texto: «desde 1900», «1900–1975». */
 function periodo(from: number | null, to: number | null): string {
@@ -33,28 +34,40 @@ function anios(slot: MetaSlot): string | null {
  * hueco, que es el mismo hueco del cartón.
  */
 function Slot({ slot }: { slot: MetaSlot }) {
+  // La casilla con "3 variantes" es más alta que sus vecinas: con `flex-1`
+  // dentro de un `<li>` flex, todas las de la fila se igualan a la más alta.
+  const slotBox = cx(
+    'flex flex-1 flex-col items-center gap-0.5 rounded-control border px-2 py-3 text-center transition duration-200',
+    slot.owned ? 'border-primary-200 bg-primary-50' : 'border-border bg-surface',
+  )
   const rango = anios(slot)
   const estado = slot.owned ? 'La tienes' : 'Te falta'
 
   const contenido = (
     <>
-      <span className="meta-slot__dot" aria-hidden="true" />
-      <span className="meta-slot__ref">{slot.reference ?? 'Sin bajar'}</span>
-      {rango && <span className="meta-slot__years">{rango}</span>}
+      <span
+        className={cx(
+          'mb-2 size-2.5 rounded-full border',
+          slot.owned ? 'border-primary-600 bg-primary-600' : 'border-secondary-300',
+        )}
+        aria-hidden="true"
+      />
+      <span className={cx('font-mono text-[13px]', slot.owned ? 'font-semibold text-primary-700' : 'text-muted')}>{slot.reference ?? 'Sin bajar'}</span>
+      {rango && <span className="text-[11px] text-muted">{rango}</span>}
       {slot.types.length > 1 && (
-        <span className="meta-slot__variants">{slot.types.length} variantes</span>
+        <span className="text-[11px] font-medium text-body">{slot.types.length} variantes</span>
       )}
       <span className="sr-only">{estado}</span>
     </>
   )
 
   return (
-    <li className={`meta-slot${slot.owned ? ' meta-slot--owned' : ''}`}>
+    <li className="flex">
       {/* Sin ficha no hay enlace: la URL la da Numista en el detalle, y
           armarla concatenando el id sería inventar su forma. */}
       {slot.url ? (
         <a
-          className="meta-slot__link"
+          className={cx(slotBox, 'hover:border-primary-300 hover:shadow-elevated')}
           href={slot.url}
           target="_blank"
           rel="noreferrer noopener"
@@ -63,7 +76,7 @@ function Slot({ slot }: { slot: MetaSlot }) {
           {contenido}
         </a>
       ) : (
-        <div className="meta-slot__link meta-slot__link--plain">{contenido}</div>
+        <div className={slotBox}>{contenido}</div>
       )}
     </li>
   )
@@ -81,29 +94,29 @@ export function MetaPage() {
   }, [meta])
 
   return (
-    <main className="app__main stack">
-      <div className="page-hero">
-        <PageHeader
-          title={meta?.name ?? 'Meta'}
-          subtitle={
-            meta && `Monedas de circulación con número de catálogo, ${periodo(meta.fromYear, meta.toYear)}.`
-          }
-          action={<AccountMenu />}
-        />
-      </div>
+    <main className={pageStack}>
+      <PageHeader
+        title={meta?.name ?? 'Meta'}
+        subtitle={
+          meta && `Monedas de circulación con número de catálogo, ${periodo(meta.fromYear, meta.toYear)}.`
+        }
+        action={<AccountMenu />}
+      />
 
-      {isLoading && <p className="notice">Cargando la meta…</p>}
+      {isLoading && <p className={notice}>Cargando la meta…</p>}
       {error && (
-        <p className="alert alert--error" role="alert">
+        <p className={alert.error} role="alert">
           {(error as Error).message}
         </p>
       )}
 
       {!isLoading && !error && !meta && (
-        <div className="notice">
-          <p className="notice__title">Esa meta no existe</p>
+        <div className={notice}>
+          <p className={noticeTitle}>Esa meta no existe</p>
           <p>
-            <Link to="/paises">Vuelve a Países</Link> para ver las que hay.
+            <Link className={linkButton} to="/paises">
+              Vuelve a Países
+            </Link> para ver las que hay.
           </p>
         </div>
       )}
@@ -116,33 +129,35 @@ export function MetaPage() {
 
           {meta.slots.length > 0 && (
             <>
-              <section className="card meta-progress">
-                <div className="meta-progress__figures">
-                  <span className="meta-progress__count">
+              <section className={card}>
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <span className="font-display text-4xl leading-none font-extrabold tracking-tight text-primary-700">
                     {avance.tengo}
-                    <span className="meta-progress__of"> de {avance.total}</span>
+                    <span className="text-lg font-semibold tracking-normal text-muted"> de {avance.total}</span>
                   </span>
-                  <span className="meta-progress__pct">{avance.porcentaje} %</span>
+                  <span className="font-mono text-lg text-body">{avance.porcentaje} %</span>
                 </div>
                 {/* La barra es el mismo dato que el número, para poder
                     medirlo de un vistazo contra el largo total. */}
                 <div
-                  className="meta-progress__track"
+                  className="h-2.5 overflow-hidden rounded-pill bg-primary-100"
                   role="img"
                   aria-label={`${avance.tengo} de ${avance.total} conseguidas, un ${avance.porcentaje} por ciento`}
                 >
                   <span
-                    className="meta-progress__fill"
+                    className="block h-full rounded-pill bg-linear-to-r from-primary-400 to-primary-600 transition-[inline-size] duration-700 ease-smooth"
                     style={{ inlineSize: `${avance.porcentaje}%` }}
                   />
                 </div>
-                <p className="meta-progress__hint">
+                <p className="mt-3 text-[13px] leading-normal text-muted">
                   Te faltan {avance.total - avance.tengo}. Cada casilla es un número de
                   catálogo, no un año: con un ejemplar de cualquier año se da por conseguida.
                 </p>
               </section>
 
-              <ul className="meta-grid">
+              {/* Casillas chicas y muchas por fila: la pantalla es para barrer
+                  setenta y siete números y ver dónde están los huecos. */}
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2">
                 {meta.slots.map((slot) => (
                   <Slot key={slot.reference ?? slot.types[0].numistaId} slot={slot} />
                 ))}

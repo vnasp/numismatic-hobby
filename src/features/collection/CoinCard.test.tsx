@@ -106,29 +106,29 @@ test('carga las dos caras cuando Numista tiene ambas fotos', () => {
   const caras = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'))
   expect(caras).toEqual(['https://ejemplo.cl/reverso.jpg', 'https://ejemplo.cl/anverso.jpg'])
   // La de atrás sólo se hace visible con CSS, al pasar el puntero.
-  expect(container.querySelector('.coin-card__img--back')).toBeInTheDocument()
+  expect(container.querySelector('[data-face="back"]')).toBeInTheDocument()
 })
 
 test('sin foto de la otra cara muestra una sola imagen', () => {
   const { container } = render(<CoinCard entry={{ ...entry, thumbnailBack: null }} />)
 
   expect(container.querySelectorAll('img')).toHaveLength(1)
-  expect(container.querySelector('.coin-card__img--back')).not.toBeInTheDocument()
+  expect(container.querySelector('[data-face="back"]')).not.toBeInTheDocument()
 })
 
 test('tocar la moneda la da vuelta', async () => {
   const user = userEvent.setup()
   const { container } = render(<CoinCard entry={entry} />)
 
-  const disco = container.querySelector('.coin-card__disc')!
-  expect(disco).not.toHaveClass('coin-card__disc--flipped')
+  const disco = container.querySelector('[data-disc]')!
+  expect(disco).not.toHaveAttribute('data-flipped')
 
   const moneda = screen.getByRole('button', { name: /ver la otra cara de/i })
   await user.click(moneda)
-  expect(disco).toHaveClass('coin-card__disc--flipped')
+  expect(disco).toHaveAttribute('data-flipped', 'true')
 
   await user.click(moneda)
-  expect(disco).not.toHaveClass('coin-card__disc--flipped')
+  expect(disco).not.toHaveAttribute('data-flipped')
 })
 
 test('sin segunda foto la moneda no es un botón que no hace nada', () => {

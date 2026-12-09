@@ -67,7 +67,7 @@ export function YearsArea({ points, selected, onSelect }: Props) {
   return (
     <div ref={ref}>
     <svg
-      className="chart-svg"
+      className="block h-auto w-full overflow-visible"
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role="img"
       aria-label={`Monedas por década: ${points
@@ -79,28 +79,35 @@ export function YearsArea({ points, selected, onSelect }: Props) {
         return (
           <g key={fraction}>
             <line
-              className="chart-grid"
+              className="stroke-border"
+              strokeWidth={1}
               x1={PAD.left}
               x2={WIDTH - PAD.right}
               y1={y(value)}
               y2={y(value)}
             />
-            <text className="chart-tick" x={PAD.left - 8} y={y(value) + 4} textAnchor="end">
+            <text className="fill-muted font-mono text-[11px]" x={PAD.left - 8} y={y(value) + 4} textAnchor="end">
               {value}
             </text>
           </g>
         )
       })}
 
-      <path className="chart-area" d={area} />
-      <path className="chart-line" d={line} />
+      <path className="fill-primary-500/12" d={area} />
+      <path
+        className="fill-none stroke-primary-600"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d={line}
+      />
 
       {points.map((point, index) => {
         const active = selected === point.decade
         return (
           <g
             key={point.decade}
-            className={`chart-hit${active ? ' chart-hit--active' : ''}`}
+            className="group cursor-pointer focus-visible:outline-none"
             role="button"
             tabIndex={0}
             aria-label={`${point.decade}s: ${point.count} monedas`}
@@ -116,19 +123,27 @@ export function YearsArea({ points, selected, onSelect }: Props) {
             {/* El blanco de clic es la columna entera, no el punto: apuntarle
                 a un círculo de 4 px con el pulgar no funciona. */}
             <rect
-              className="chart-hit__target"
+              className={`transition-[fill] ${active ? 'fill-primary-500/10' : 'fill-transparent group-hover:fill-primary-500/10 group-focus-visible:fill-primary-500/10'}`}
               x={x(index) - band / 2}
               y={PAD.top}
               width={Math.max(band, 24)}
               height={PLOT_H}
             />
-            <circle className="chart-dot" cx={x(index)} cy={y(point.count)} r={active ? 5 : 3.5} />
+            {/* El anillo blanco mantiene el punto legible donde cruza la línea. */}
+            <circle
+              className={active ? 'fill-secondary-900' : 'fill-primary-600'}
+              stroke="#ffffff"
+              strokeWidth={2}
+              cx={x(index)}
+              cy={y(point.count)}
+              r={active ? 5.5 : 4}
+            />
           </g>
         )
       })}
 
       <text
-        className="chart-value"
+        className="fill-heading font-mono text-[13px] font-semibold"
         x={x(points.indexOf(peak))}
         y={y(peak.count) - 10}
         textAnchor="middle"
@@ -140,7 +155,7 @@ export function YearsArea({ points, selected, onSelect }: Props) {
         index % every === 0 || index === points.length - 1 ? (
           <text
             key={point.decade}
-            className="chart-tick"
+            className="fill-muted font-mono text-[11px]"
             x={x(index)}
             y={HEIGHT - 10}
             textAnchor="middle"

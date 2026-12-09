@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { normalizeForSearch } from '../../../shared/numista/normalize'
 import type { IssuerOption } from '../../lib/numista/proxyClient'
+import { cx, input, option, optionActive, popover } from '../../ui/classes'
 
 interface Props {
   issuers: IssuerOption[]
@@ -85,10 +86,10 @@ export function IssuerCombobox({ issuers, value, onChange }: Props) {
   }
 
   return (
-    <div className="issuer-combobox" ref={container}>
+    <div ref={container}>
       <input
         id="issuer"
-        className="input"
+        className={input}
         type="text"
         role="combobox"
         autoComplete="off"
@@ -109,26 +110,38 @@ export function IssuerCombobox({ issuers, value, onChange }: Props) {
       />
 
       {isOpen && (
-        <ul className="issuer-combobox__list" role="listbox" aria-label="Emisores" id={listboxId}>
-          {options.map((option, i) => (
+        <ul
+          className={cx(popover, 'inset-x-0 top-[calc(100%+6px)]')}
+          role="listbox"
+          aria-label="Emisores"
+          id={listboxId}
+        >
+          {options.map((item, i) => (
             <li
-              key={option.issuer_code || 'todos'}
+              key={item.issuer_code || 'todos'}
               id={optionId(i)}
               role="option"
-              aria-selected={option.issuer_code === value}
-              className={`issuer-combobox__option${i === activeIndex ? ' issuer-combobox__option--active' : ''}`}
+              aria-selected={item.issuer_code === value}
+              // La opción bajo el cursor y la recorrida con las flechas se ven
+              // igual: son lo mismo para quien mira.
+              className={cx(
+                option,
+                'hover:bg-secondary-50 hover:text-heading',
+                i === activeIndex && optionActive,
+                item.issuer_code === value && 'font-semibold text-primary-700',
+              )}
               // `mousedown` y no `click`: el clic llega después del blur, que
               // ya habría cerrado la lista y cancelado la selección.
               onMouseDown={(e) => {
                 e.preventDefault()
-                choose(option)
+                choose(item)
               }}
             >
-              {option.issuer_name}
+              {item.issuer_name}
             </li>
           ))}
           {options.length === 0 && (
-            <li className="issuer-combobox__empty">No se encontraron emisores.</li>
+            <li className="p-3 text-sm text-muted">No se encontraron emisores.</li>
           )}
         </ul>
       )}

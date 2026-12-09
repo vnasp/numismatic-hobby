@@ -43,9 +43,9 @@ export function DonutChart({ data, selected, onSelect, total, totalLabel }: Prop
   }, [])
 
   return (
-    <div className="donut">
+    <div className="flex justify-center">
       <svg
-        className="donut__svg"
+        className="h-auto w-full max-w-60"
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         role="img"
         aria-label={`Reparto por ${totalLabel.toLowerCase()}: ${data
@@ -62,7 +62,7 @@ export function DonutChart({ data, selected, onSelect, total, totalLabel }: Prop
             return (
               <circle
                 key={item.label}
-                className={`donut__arc${dimmed ? ' donut__arc--dimmed' : ''}`}
+                className={`cursor-pointer transition-[opacity,stroke-width] duration-200 hover:[stroke-width:26] ${dimmed ? 'opacity-30' : ''}`}
                 cx={SIZE / 2}
                 cy={SIZE / 2}
                 r={RADIUS}
@@ -79,10 +79,10 @@ export function DonutChart({ data, selected, onSelect, total, totalLabel }: Prop
           })}
         </g>
 
-        <text className="donut__total" x={SIZE / 2} y={SIZE / 2 - 2} textAnchor="middle">
+        <text className="fill-heading font-display text-[34px] font-extrabold" x={SIZE / 2} y={SIZE / 2 - 2} textAnchor="middle">
           {total}
         </text>
-        <text className="donut__caption" x={SIZE / 2} y={SIZE / 2 + 18} textAnchor="middle">
+        <text className="fill-muted text-[10px] font-semibold tracking-[0.08em] uppercase" x={SIZE / 2} y={SIZE / 2 + 18} textAnchor="middle">
           {totalLabel}
         </text>
       </svg>

@@ -4,6 +4,7 @@ import { IssuerCombobox } from "./IssuerCombobox";
 import { Dropdown } from "../shell/Dropdown";
 import type { IssuerOption } from "../../lib/numista/proxyClient";
 import type { CatalogueChoice } from "./useSearchByKm";
+import { block, button, card, cx, field, form, input, label } from "../../ui/classes";
 
 interface Props {
   onSearch: (km: string, issuer: string, choice: CatalogueChoice) => void;
@@ -37,10 +38,13 @@ export function KmSearchForm({
   }
 
   return (
-    <form className="form card" onSubmit={handleSubmit}>
-      <div className="field-row">
-        <div className="field">
-          <label className="field__label" htmlFor="catalogo">
+    <form className={cx(form, card)} onSubmit={handleSubmit}>
+      {/* Contexto de posicionamiento del menú de emisores: así se abre al
+          ancho de la fila y no al de su propia columna, que en móvil deja la
+          lista de países demasiado angosta. Bajo ~380px, una columna. */}
+      <div className="relative grid grid-cols-1 gap-3 min-[381px]:grid-cols-[0.5fr_1fr_1fr]">
+        <div className={field}>
+          <label className={label} htmlFor="catalogo">
             Catálogo
           </label>
           <Dropdown
@@ -51,13 +55,13 @@ export function KmSearchForm({
           />
         </div>
 
-        <div className="field">
-          <label className="field__label" htmlFor="km">
+        <div className={field}>
+          <label className={label} htmlFor="km">
             Número KM o Y#
           </label>
-          <div className="input-clearable">
+          <div className="relative">
             <input
-              className="input"
+              className={cx(input, "pr-10")}
               id="km"
               type="text"
               inputMode="decimal"
@@ -68,7 +72,7 @@ export function KmSearchForm({
             {km && (
               <button
                 type="button"
-                className="input-clearable__clear"
+                className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-secondary-50 text-muted transition-colors hover:bg-border hover:text-heading"
                 aria-label="Borrar el KM"
                 onClick={() => setKm("")}
               >
@@ -78,8 +82,8 @@ export function KmSearchForm({
           </div>
         </div>
 
-        <div className="field">
-          <label className="field__label" htmlFor="issuer">
+        <div className={field}>
+          <label className={label} htmlFor="issuer">
             País / Emisor (opcional)
           </label>
           <IssuerCombobox
@@ -92,7 +96,7 @@ export function KmSearchForm({
 
       <button
         type="submit"
-        className="btn btn--primary btn--block"
+        className={cx(button.primary, block)}
         disabled={isSearching}
       >
         {!isSearching && <SearchIcon size={18} />}
