@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useAuth } from '../auth/AuthProvider'
-import { AccountMenu } from '../shell/AccountMenu'
-import { PageHeader } from '../shell/PageHeader'
+import { CollectionHeader } from '../collection/CollectionHeader'
 import { DownloadIcon } from '../shell/icons'
 import { useCollection } from '../collection/useCollection'
 import { usePublicCollection } from '../public/usePublicCollection'
@@ -9,7 +8,6 @@ import { StatsView } from './StatsView'
 import { downloadCsv } from './collectionCsv'
 import { applyStatsFilter, isFilterActive, useStatsFilter } from './statsFilter'
 import type { CollectionEntry } from '../collection/useCollection'
-import { button } from '../../ui/classes'
 
 function ExportButton({ entries }: { entries: CollectionEntry[] }) {
   const { filter } = useStatsFilter()
@@ -19,7 +17,7 @@ function ExportButton({ entries }: { entries: CollectionEntry[] }) {
 
   return (
     <div>
-      <button type="button" className={button.secondary} onClick={() => downloadCsv(visible)}>
+      <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-border bg-surface text-heading hover:enabled:border-primary-300 hover:enabled:bg-primary-50" onClick={() => downloadCsv(visible)}>
         <DownloadIcon size={18} />
         {isFilterActive(filter)
           ? `Exportar estas ${visible.length} a CSV`
@@ -48,16 +46,8 @@ export function StatsPage() {
       isLoading={loading || isLoading}
       error={error}
       showPrivate={privada}
-      header={
-        privada ? (
-          <PageHeader title="Estadísticas" action={<AccountMenu />} />
-        ) : (
-          <PageHeader
-            title="La colección en números"
-            subtitle="Cruza continente, país y década."
-          />
-        )
-      }
+      // El mismo encabezado que la pestaña Colección.
+      header={<CollectionHeader entries={data} owner={privada} />}
       action={privada ? <ExportButton entries={entries} /> : null}
     />
   )

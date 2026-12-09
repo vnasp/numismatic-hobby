@@ -5,9 +5,10 @@ import { PageHeader } from '../shell/PageHeader'
 import { countryTallies } from '../collection/collectionData'
 import { useCollection } from '../collection/useCollection'
 import { useMetas } from '../metas/useMetas'
-import { alert, notice, page } from '../../ui/classes'
+
 import { EmptyState } from '../shell/EmptyState'
 import { ChevronRightIcon } from '../shell/icons'
+import { FlightLoader } from '../shell/FlightLoader'
 
 export function CountriesPage() {
   const { data, isLoading, error } = useCollection()
@@ -20,7 +21,7 @@ export function CountriesPage() {
   const max = countries[0]?.count ?? 0
 
   return (
-    <main className={page}>
+    <main className="mx-auto w-full max-w-content flex-1 px-4 pb-16 md:px-8">
       <PageHeader
         title="Países"
         subtitle={data && `${countries.length} en tu colección`}
@@ -50,9 +51,9 @@ export function CountriesPage() {
         </ul>
       )}
 
-      {isLoading && <p className={notice}>Cargando colección…</p>}
+      {isLoading && <FlightLoader>Cargando colección…</FlightLoader>}
       {error && (
-        <p className={alert.error} role="alert">
+        <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
           {(error as Error).message}
         </p>
       )}

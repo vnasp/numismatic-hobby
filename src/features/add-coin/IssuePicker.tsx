@@ -5,7 +5,6 @@ import { IssueHelp } from './IssueHelp'
 /* La emisión elegida se marca con el turquesa del tema. */
 const issueRow =
   'flex cursor-pointer items-start gap-3 rounded-control border border-border bg-surface p-3 text-sm leading-snug transition-colors hover:border-secondary-300 hover:bg-secondary-50/50 has-checked:border-primary-300 has-checked:bg-primary-50 [&>input]:mt-0.5 [&>input]:size-4.5 [&>input]:shrink-0 [&>input]:accent-primary-600'
-import { sectionHead } from '../../ui/classes'
 
 interface Props {
   issues: NumistaIssue[]
@@ -16,7 +15,7 @@ interface Props {
 export function IssuePicker({ issues, selectedId, onSelect }: Props) {
   return (
     <fieldset className="min-w-0">
-      <div className={sectionHead}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
         {/* Más chico que un h2: comparte renglón con "¿Cómo saberlo?" y más
             grande se partía en tres líneas dentro de una tarjeta de móvil. */}
         <legend className="font-display text-[17px] leading-snug font-bold text-heading">

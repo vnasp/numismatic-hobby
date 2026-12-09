@@ -1,4 +1,4 @@
-import { cx } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 const STEPS = ['Buscar', 'Detalles', 'Confirmar'] as const
 

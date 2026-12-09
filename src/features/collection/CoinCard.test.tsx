@@ -12,6 +12,7 @@ const entry: CollectionEntry = {
   issuerCode: 'canada',
   issuerName: 'Canadá',
   continent: null,
+  issuerFlag: null,
   reference: { code: 'KM', number: '2' },
   issueYear: 1870,
   gregorianYear: 1870,
@@ -28,7 +29,8 @@ const entry: CollectionEntry = {
 test('muestra el título, y el país y año en una sola línea', () => {
   render(<CoinCard entry={entry} />)
   expect(screen.getByText('5 Cents - Victoria')).toBeInTheDocument()
-  expect(screen.getByText('Canadá · 1870')).toBeInTheDocument()
+  expect(screen.getByText('Canadá')).toBeInTheDocument()
+  expect(screen.getByText('1870')).toBeInTheDocument()
   expect(screen.getByText(/KM #2/)).toBeInTheDocument()
 })
 
@@ -137,14 +139,10 @@ test('sin segunda foto la moneda no es un botón que no hace nada', () => {
   expect(screen.queryByRole('button', { name: /ver la otra cara/i })).not.toBeInTheDocument()
 })
 
-test('la ficha se abre desde el título, que es el otro clic disponible', async () => {
-  const user = userEvent.setup()
-  const onOpen = vi.fn()
-  render(<CoinCard entry={entry} onOpen={onOpen} />)
+test('el título es sólo texto: la ficha se abre con la lupa', () => {
+  render(<CoinCard entry={entry} onOpen={vi.fn()} />)
 
-  await user.click(screen.getByRole('button', { name: '5 Cents - Victoria' }))
-
-  expect(onOpen).toHaveBeenCalledWith(entry)
+  expect(screen.queryByRole('button', { name: '5 Cents - Victoria' })).not.toBeInTheDocument()
 })
 
 test('sin acción de abrir, el título es sólo texto', () => {
@@ -152,4 +150,34 @@ test('sin acción de abrir, el título es sólo texto', () => {
 
   expect(screen.queryByRole('button', { name: '5 Cents - Victoria' })).not.toBeInTheDocument()
   expect(screen.getByText('5 Cents - Victoria')).toBeInTheDocument()
+})
+
+test('la lupa, abajo a la derecha, también abre la ficha', async () => {
+  const user = userEvent.setup()
+  const onOpen = vi.fn()
+  render(<CoinCard entry={entry} onOpen={onOpen} />)
+
+  await user.click(screen.getByRole('button', { name: 'Ver la ficha de 5 Cents - Victoria' }))
+
+  expect(onOpen).toHaveBeenCalledWith(entry)
+})
+
+test('sin acción de abrir no hay lupa', () => {
+  render(<CoinCard entry={entry} />)
+
+  expect(screen.queryByRole('button', { name: /ver la ficha/i })).not.toBeInTheDocument()
+})
+
+test('muestra la bandera del emisor junto a su nombre', () => {
+  const { container } = render(
+    <CoinCard entry={{ ...entry, issuerFlag: 'https://ejemplo.cl/canada.gif' }} />,
+  )
+
+  expect(container.querySelector('img[src="https://ejemplo.cl/canada.gif"]')).toHaveAttribute('alt', '')
+})
+
+test('sin bandera guardada no deja un hueco', () => {
+  const { container } = render(<CoinCard entry={{ ...entry, issuerFlag: null }} />)
+
+  expect(container.querySelectorAll('img[width="24"]')).toHaveLength(0)
 })

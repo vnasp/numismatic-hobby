@@ -159,6 +159,26 @@ export function ListIcon(props: IconProps) {
   )
 }
 
+/** Tres reguladores: abre los filtros. */
+export function SlidersIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+      <path d="M15 4v4M9 10v4M17 16v4" />
+    </Icon>
+  )
+}
+
+/** Flecha hacia abajo con renglones decrecientes: ordenar. */
+export function SortIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5" />
+      <path d="M13 6h8M13 10h6M13 14h4" />
+    </Icon>
+  )
+}
+
 export function ChevronDownIcon(props: IconProps) {
   return (
     <Icon {...props}>

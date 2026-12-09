@@ -1,40 +1,46 @@
-import type { ReactNode } from 'react'
-import { FlightPath } from './LazyFlightPath'
+import type { ReactNode } from "react";
+import { FlightPath } from "./FlightPath";
 
 export interface HeaderStat {
-  icon: ReactNode
-  value: number | string
-  label: string
+  icon: ReactNode;
+  value: number | string;
+  label: string;
 }
 
 interface Props {
-  title: string
-  subtitle?: ReactNode
-  stats?: HeaderStat[]
-  action?: ReactNode
+  title: string;
+  subtitle?: ReactNode;
+  stats?: HeaderStat[];
+  action?: ReactNode;
 }
 
 export function PageHeader({ title, subtitle, stats, action }: Props) {
   return (
     <header className="relative -mx-4 mb-6 overflow-hidden rounded-b-modal bg-secondary-50 md:mx-0 md:shadow-card">
-      <img
-        className="absolute inset-0 size-full object-cover object-[78%_60%] md:object-[70%_60%]"
-        src="/banner-numavia.webp"
-        srcSet="/banner-numavia-sm.webp 900w, /banner-numavia.webp 1800w"
-        sizes="(min-width: 1240px) 1240px, 100vw"
-        alt=""
-        fetchPriority="high"
-      />
+      <div className="absolute inset-0 @container-size" aria-hidden="true">
+        <div className="absolute top-[60%] left-[78%] h-[max(100cqh,calc(100cqw/3))] w-[max(100cqw,300cqh)] translate-x-[-78%] translate-y-[-60%] md:top-[35%] md:left-[70%] md:translate-x-[-70%] md:translate-y-[-35%]">
+          <img
+            className="size-full"
+            src="/banner-numavia.webp"
+            srcSet="/banner-numavia-sm.webp 900w, /banner-numavia.webp 1800w"
+            sizes="(min-width: 1240px) 1240px, 100vw"
+            alt=""
+            fetchPriority="high"
+          />
+
+          <FlightPath className="pointer-events-none absolute top-[1.5%] left-[70%] w-[17%] text-secondary-500 md:top-[16.7%] md:left-[46.7%] md:w-[16.67%]" />
+        </div>
+      </div>
       <div
         className="absolute inset-0 bg-linear-to-r from-background/95 via-background/70 to-background/0 md:via-background/35 md:to-60%"
         aria-hidden="true"
       />
 
-      <FlightPath className="pointer-events-none absolute top-1 right-[4%] w-32 text-secondary-500 sm:right-[30%] md:top-2 md:right-auto md:left-[41%] md:w-48 lg:w-52" />
-
       <div className="relative flex min-h-48 items-start justify-between gap-4 px-4 pt-12 pb-7 md:min-h-64 md:px-10 md:pt-16 md:pb-10">
         <div className="min-w-0 animate-fade-up">
-          <h1 className="max-w-[16ch] md:text-5xl md:tracking-[-0.035em] lg:text-[56px]">{title}</h1>
+          <h1 className="max-w-[16ch] md:text-5xl md:tracking-[-0.035em] lg:text-[56px]">
+            {title}
+          </h1>
           {subtitle && (
             <p className="mt-2 max-w-[44ch] text-[15px] leading-snug font-medium text-body md:text-base">
               {subtitle}
@@ -55,7 +61,9 @@ export function PageHeader({ title, subtitle, stats, action }: Props) {
                     {stat.icon}
                   </span>
                   <span className="text-[15px] text-heading md:text-lg">
-                    <strong className="font-display font-extrabold">{stat.value}</strong>{' '}
+                    <strong className="font-display font-extrabold">
+                      {stat.value}
+                    </strong>{" "}
                     {stat.label}
                   </span>
                 </li>
@@ -66,5 +74,5 @@ export function PageHeader({ title, subtitle, stats, action }: Props) {
         {action}
       </div>
     </header>
-  )
+  );
 }

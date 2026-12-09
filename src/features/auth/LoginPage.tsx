@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from './AuthProvider'
-import { FlightPath } from '../shell/LazyFlightPath'
-import { alert, block, button, card, cx, field, form, input, label, linkButton } from '../../ui/classes'
+import { FlightPath } from '../shell/FlightPath'
+import { cx } from '../../lib/cx'
 
 type Mode = 'signIn' | 'signUp'
 
@@ -108,13 +108,13 @@ export function LoginPage() {
           </div>
         </div>
 
-        <form className={cx(form, card, 'animate-fade-up [animation-delay:80ms]')} onSubmit={handleSubmit}>
-          <div className={field}>
-            <label className={label} htmlFor="email">
+        <form className={cx('flex flex-col gap-4', 'rounded-card border border-border bg-surface p-4 shadow-card md:p-6', 'animate-fade-up [animation-delay:80ms]')} onSubmit={handleSubmit}>
+          <div className="flex min-w-0 flex-col gap-2">
+            <label className="text-sm font-semibold text-heading" htmlFor="email">
               Correo electrónico
             </label>
             <input
-              className={input}
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
               id="email"
               type="email"
               inputMode="email"
@@ -125,12 +125,12 @@ export function LoginPage() {
             />
           </div>
 
-          <div className={field}>
-            <label className={label} htmlFor="password">
+          <div className="flex min-w-0 flex-col gap-2">
+            <label className="text-sm font-semibold text-heading" htmlFor="password">
               Contraseña
             </label>
             <input
-              className={input}
+              className="w-full rounded-control border border-border bg-surface px-3 py-2.5 text-base leading-snug text-heading transition placeholder:text-placeholder hover:border-secondary-300 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15 min-h-11"
               id="password"
               type="password"
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
@@ -141,24 +141,24 @@ export function LoginPage() {
             />
           </div>
 
-          <button type="submit" className={cx(button.primary, block)} disabled={submitting}>
+          <button type="submit" className={cx('inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-primary-600 text-white shadow-card hover:enabled:bg-primary-700 hover:enabled:shadow-elevated active:enabled:scale-[0.98]', 'w-full')} disabled={submitting}>
             {isSignUp ? 'Crear cuenta' : 'Iniciar sesión'}
           </button>
         </form>
 
         <p className="text-center">
-          <button type="button" className={linkButton} onClick={toggleMode}>
+          <button type="button" className="inline-flex items-center gap-1.5 text-left text-[15px] font-semibold text-primary-700 underline decoration-primary-300 underline-offset-[3px] transition-colors hover:text-primary-800 hover:decoration-current" onClick={toggleMode}>
             {isSignUp ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Crear cuenta'}
           </button>
         </p>
 
         {info && (
-          <p className={alert.info} role="status">
+          <p className="rounded-control border border-primary-200 bg-primary-50 px-4 py-3 text-[15px] leading-normal text-primary-800" role="status">
             {info}
           </p>
         )}
         {error && (
-          <p className={alert.error} role="alert">
+          <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
             {error}
           </p>
         )}

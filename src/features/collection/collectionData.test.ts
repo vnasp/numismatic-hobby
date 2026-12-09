@@ -6,6 +6,7 @@ import {
   decadeTallies,
   diameterTallies,
   findDuplicate,
+  groupByCountry,
   sortEntries,
   materialTallies,
   unvaluedCount,
@@ -23,6 +24,7 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     issuerCode: 'chile',
     issuerName: 'Chile',
     continent: 'América',
+    issuerFlag: null,
     reference: { code: 'KM', number: '179a' },
     issueYear: 1955,
     mintLetter: null,
@@ -410,5 +412,32 @@ describe('diameterTallies', () => {
       { label: 'Más de 39,5 mm', count: 1 },
       { label: 'Sin diámetro', count: 1 },
     ])
+  })
+})
+
+describe('groupByCountry', () => {
+  it('corta en tramos consecutivos por continente y país', () => {
+    const groups = groupByCountry([
+      entry({ title: 'a', issuerName: 'Chile' }),
+      entry({ title: 'b', issuerName: 'Chile' }),
+      entry({ title: 'c', issuerName: 'España', continent: 'Europa' }),
+      entry({ title: 'd', issuerName: null, continent: null }),
+    ])
+
+    expect(groups.map((g) => [g.continent, g.country, g.entries.map((e) => e.title)])).toEqual([
+      ['América', 'Chile', ['a', 'b']],
+      ['Europa', 'España', ['c']],
+      ['Sin continente', 'Sin país', ['d']],
+    ])
+  })
+
+  it('no junta tramos separados: respeta el orden que trae la lista', () => {
+    const groups = groupByCountry([
+      entry({ issuerName: 'Chile' }),
+      entry({ issuerName: 'Perú' }),
+      entry({ issuerName: 'Chile' }),
+    ])
+
+    expect(groups.map((g) => g.country)).toEqual(['Chile', 'Perú', 'Chile'])
   })
 })

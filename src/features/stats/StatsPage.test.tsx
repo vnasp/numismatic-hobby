@@ -36,6 +36,7 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     issuerCode: 'chili',
     issuerName: 'Chile',
     continent: 'América',
+    issuerFlag: null,
     reference: null,
     issueYear: 1955,
     mintLetter: null,
@@ -269,14 +270,16 @@ test('sin sesión también se puede cruzar lo que sí se muestra', async () => {
   expect(screen.getByText('de 3 monedas').closest('[data-figure]')).toHaveTextContent('2')
 })
 
-test('el encabezado cambia con la sesión', () => {
-  entries = [entry()]
+test('lleva el mismo encabezado que la colección, según la sesión', () => {
+  entries = [entry(), entry({ issuerName: 'Perú' })]
   const { unmount } = renderStats()
-  expect(screen.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Mi colección', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'Resumen' })).toHaveTextContent('2 monedas')
   unmount()
 
   renderVitrina()
-  expect(screen.getByRole('heading', { name: 'La colección en números' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Monedas del mundo', level: 1 })).toBeInTheDocument()
+  expect(screen.getByText('Colección personal de monedas')).toBeInTheDocument()
 })
 
 /* -------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { button, cx, dialog, dialogActions, dialogBackdrop } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 interface Props {
   title: string
@@ -44,9 +44,9 @@ export function ConfirmDialog({
   }, [onCancel])
 
   return (
-    <div className={dialogBackdrop} onMouseDown={onCancel}>
+    <div className="fixed inset-0 z-30 grid place-items-center bg-secondary-900/45 p-4 backdrop-blur-sm" onMouseDown={onCancel}>
       <div
-        className={cx(dialog, 'max-w-95')}
+        className={cx('w-full rounded-modal border border-border bg-surface shadow-modal animate-pop p-6', 'max-w-95')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -63,13 +63,13 @@ export function ConfirmDialog({
           </p>
         )}
 
-        <div className={cx(dialogActions, 'mt-6')}>
-          <button type="button" className={button.ghost} ref={cancelRef} onClick={onCancel}>
+        <div className={cx('flex items-center justify-end gap-2', 'mt-6')}>
+          <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent text-muted hover:enabled:bg-secondary-50 hover:enabled:text-heading" ref={cancelRef} onClick={onCancel}>
             {cancelLabel}
           </button>
           <button
             type="button"
-            className={button.danger}
+            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-red-600 text-white hover:enabled:bg-red-700 active:enabled:scale-[0.98]"
             onClick={onConfirm}
             disabled={isWorking}
           >

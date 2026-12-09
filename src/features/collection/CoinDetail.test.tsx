@@ -25,6 +25,7 @@ const entry: CollectionEntry = {
   issuerCode: 'costa_rica',
   issuerName: 'Costa Rica',
   continent: 'América',
+  issuerFlag: null,
   reference: { code: 'KM', number: '186.2' },
   issueYear: 1968,
   gregorianYear: 1968,

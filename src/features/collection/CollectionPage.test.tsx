@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CollectionPage } from './CollectionPage'
-import { elegirEnDesplegable, valorDeDesplegable } from '../../testing/dropdown'
+import { elegirEnDesplegable } from '../../testing/dropdown'
 import type { CollectionEntry } from './useCollection'
 
 const signOut = vi.fn()
@@ -39,6 +39,7 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     issuerCode: 'chile',
     issuerName: 'Chile',
     continent: 'América',
+    issuerFlag: null,
     reference: { code: 'KM', number: '179a' },
     issueYear: 1955,
     mintLetter: null,
@@ -54,6 +55,13 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
       overrides.gregorianYear ??
       ('issueYear' in overrides ? overrides.issueYear! : 1955),
   }
+}
+
+/** País desde el diálogo de Filtros, como lo haría la usuaria. */
+async function filtrarPorPais(user: ReturnType<typeof userEvent.setup>, pais: RegExp) {
+  await user.click(screen.getByRole('button', { name: /^Filtros/ }))
+  await elegirEnDesplegable(user, /^País/, pais)
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
 }
 
 function renderPage() {
@@ -129,7 +137,7 @@ test('avisa cuando el filtro no deja ninguna moneda a la vista', async () => {
   expect(screen.getByText(/ninguna moneda coincide/i)).toBeInTheDocument()
 })
 
-test('filtra por país desde el desplegable', async () => {
+test('filtra por país desde el diálogo de filtros', async () => {
   const user = userEvent.setup()
   entries = [
     entry({ title: '1 Peso', issuerName: 'Chile' }),
@@ -137,10 +145,11 @@ test('filtra por país desde el desplegable', async () => {
   ]
   renderPage()
 
-  await elegirEnDesplegable(user, /filtrar por país/i, /^Chile/)
+  await filtrarPorPais(user, /^Chile/)
 
   expect(screen.getByText('1 Peso')).toBeInTheDocument()
   expect(screen.queryByText('2 Pence')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Filtros, 1 activo' })).toBeInTheDocument()
 })
 
 test('marca una moneda como favorita invirtiendo su estado actual', async () => {
@@ -175,7 +184,8 @@ test('filtra por continente y acota los países del selector', async () => {
   expect(screen.getByRole('button', { name: /europa/i })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.queryByText('1 Peso')).not.toBeInTheDocument()
   expect(screen.getByText('1 Euro')).toBeInTheDocument()
-  await user.click(screen.getByRole('combobox', { name: 'Filtrar por país' }))
+  await user.click(screen.getByRole('button', { name: /^Filtros/ }))
+  await user.click(screen.getByRole('combobox', { name: /^País/ }))
   expect(screen.queryByRole('option', { name: /chile/i })).not.toBeInTheDocument()
   expect(screen.getByRole('option', { name: /españa/i })).toBeInTheDocument()
 })
@@ -188,10 +198,10 @@ test('al cambiar de continente quita un país que no pertenece a él', async () 
   ]
   renderPage()
 
-  await elegirEnDesplegable(user, 'Filtrar por país', /^Chile/)
+  await filtrarPorPais(user, /^Chile/)
   await user.click(screen.getByRole('button', { name: /europa/i }))
 
-  expect(valorDeDesplegable('Filtrar por país')).toContain('Todas')
+  expect(screen.getByRole('button', { name: 'Filtros' })).toBeInTheDocument()
   expect(screen.getByText('1 Euro')).toBeInTheDocument()
 })
 
@@ -211,10 +221,30 @@ test('ordena por continente, país y KM', async () => {
   ]
   renderPage()
 
-  await elegirEnDesplegable(user, 'Ordenar', /continente · país · km/i)
+  await elegirEnDesplegable(user, /^Ordenar por/, /continente · país · km/i)
 
   const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
   expect(titles).toEqual(['1 Peso', '10 Pesos', '1 Euro'])
+})
+
+test('al ordenar por país corta la grilla con un encabezado por país', async () => {
+  const user = userEvent.setup()
+  entries = [
+    entry({ title: '1 Euro', issuerName: 'España', continent: 'Europa' }),
+    entry({ title: '10 Pesos', issuerName: 'Chile', continent: 'América' }),
+    entry({ title: '1 Peso', issuerName: 'Chile', continent: 'América' }),
+  ]
+  renderPage()
+
+  // En "recientes" no hay grupos que mostrar.
+  expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+
+  await elegirEnDesplegable(user, /^Ordenar por/, /continente · país · km/i)
+
+  const chile = screen.getByRole('region', { name: 'Chile' })
+  expect(chile).toHaveTextContent('América · 2 monedas')
+  expect(within(chile).getAllByRole('heading', { level: 3 })).toHaveLength(2)
+  expect(screen.getByRole('region', { name: 'España' })).toHaveTextContent('Europa · 1 moneda')
 })
 
 test('empieza en grilla y permite cambiar a lista', async () => {
@@ -244,7 +274,7 @@ test('ordena poniendo las favoritas primero', async () => {
   ]
   renderPage()
 
-  await elegirEnDesplegable(user, 'Ordenar', /favoritas primero/i)
+  await elegirEnDesplegable(user, /^Ordenar por/, /favoritas primero/i)
 
   const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
   expect(titles).toEqual(['2 Pence', '1 Peso'])
@@ -306,9 +336,48 @@ test('abre la ficha de la moneda desde la tarjeta', async () => {
   ]
   renderPage()
 
-  await user.click(screen.getByRole('button', { name: '1 Colón' }))
+  await user.click(screen.getByRole('button', { name: 'Ver la ficha de 1 Colón' }))
 
   const ficha = await screen.findByRole('dialog')
   expect(ficha).toHaveTextContent('Acero inoxidable')
   expect(ficha).toHaveTextContent('24,5 mm')
+})
+
+test('filtra por rango de años y por conservación', async () => {
+  const user = userEvent.setup()
+  entries = [
+    entry({ title: 'Vieja', issueYear: 1936, grade: 'f' }),
+    entry({ title: 'Media', issueYear: 1970, grade: 'vf' }),
+    entry({ title: 'Nueva', issueYear: 2016, grade: 'vf' }),
+  ]
+  renderPage()
+
+  await user.click(screen.getByRole('button', { name: /^Filtros/ }))
+  expect(screen.getByLabelText('Desde')).toHaveAttribute('placeholder', '1936')
+  expect(screen.getByLabelText('Hasta')).toHaveAttribute('placeholder', '2016')
+  await user.type(screen.getByLabelText('Desde'), '1950')
+  await elegirEnDesplegable(user, /^Conservación/, /^VF/)
+  await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
+
+  expect(screen.queryByText('Vieja')).not.toBeInTheDocument()
+  expect(screen.getByText('Media')).toBeInTheDocument()
+  expect(screen.getByText('Nueva')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Filtros, 2 activos' })).toBeInTheDocument()
+})
+
+test('limpiar filtros los quita todos y cierra el diálogo', async () => {
+  const user = userEvent.setup()
+  entries = [
+    entry({ title: '1 Peso', issuerName: 'Chile' }),
+    entry({ title: '2 Pence', issuerName: 'Malvinas, Islas' }),
+  ]
+  renderPage()
+
+  await filtrarPorPais(user, /^Chile/)
+  await user.click(screen.getByRole('button', { name: /^Filtros/ }))
+  await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByText('2 Pence')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Filtros' })).toHaveFocus()
 })

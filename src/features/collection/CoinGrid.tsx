@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cx } from '../../ui/classes'
+import { cx } from '../../lib/cx'
 
 export type CoinLayout = 'grid' | 'list'
 
@@ -13,7 +13,7 @@ export function CoinGrid({ layout = 'grid', children }: { layout?: CoinLayout; c
       data-view={layout}
       className={cx(
         layout === 'list'
-          ? 'flex flex-col gap-2'
+          ? 'flex flex-col gap-3'
           : // Dos columnas en el celular más angosto; crece sola en pantallas grandes.
             'grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(196px,1fr))] md:gap-5',
       )}
@@ -24,10 +24,10 @@ export function CoinGrid({ layout = 'grid', children }: { layout?: CoinLayout; c
 }
 
 /**
- * Las 500+ fichas se montan todas juntas, sin paginar. `content-visibility`
- * hace que el navegador se salte el dibujado de las que están fuera de
- * pantalla sin sacarlas del DOM: el Ctrl+F y los lectores de pantalla las
- * siguen encontrando. `contain-intrinsic-size: auto <alto>` reserva un alto
+ * Las fichas se montan de a tandas al hacer scroll (`useProgressiveList`);
+ * las ya montadas se quedan en el DOM. `content-visibility` hace que el
+ * navegador se salte el dibujado de las que quedaron fuera de pantalla sin
+ * sacarlas del DOM. `contain-intrinsic-size: auto <alto>` reserva un alto
  * estimado mientras una ficha no se ha dibujado nunca, para que la barra de
  * scroll no salte.
  *
@@ -39,7 +39,7 @@ export function CoinGridItem({ layout = 'grid', children }: { layout?: CoinLayou
       className={cx(
         'flex [content-visibility:auto]',
         layout === 'list'
-          ? '[contain-intrinsic-size:auto_104px]'
+          ? '[contain-intrinsic-size:auto_88px] md:[contain-intrinsic-size:auto_114px]'
           : '[contain-intrinsic-size:auto_290px] md:[contain-intrinsic-size:auto_340px]',
       )}
     >

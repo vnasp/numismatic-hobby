@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { cx, option as optionClass, optionActive, popover } from '../../ui/classes'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { cx } from '../../lib/cx'
 import { ChevronDownIcon } from './icons'
 
 export interface DropdownOption {
@@ -21,9 +21,18 @@ interface Props {
   className?: string
   /**
    * `field` va dentro de un formulario, con el mismo aspecto que un campo de
-   * texto; `pill` va en las barras de filtros y de orden, en píldora.
+   * texto; `pill` va en las barras de filtros y de orden, en píldora;
+   * `toolbar` es un control de la barra de la colección, junto a Filtros.
    */
-  variant?: 'field' | 'pill'
+  variant?: 'field' | 'pill' | 'toolbar'
+  /** Ícono delante del texto del disparador. */
+  icon?: ReactNode
+  /**
+   * Texto fijo del disparador en vez de la opción elegida ("Ordenar por").
+   * La elegida se sigue marcando en la lista; quien lo use debe nombrarla en
+   * `ariaLabel` para que el lector de pantalla la anuncie.
+   */
+  triggerLabel?: string
   /** Qué mostrar si el valor no corresponde a ninguna opción. */
   placeholder?: string
 }
@@ -49,6 +58,8 @@ export function Dropdown({
   className,
   variant = 'field',
   placeholder = 'Selecciona',
+  icon,
+  triggerLabel,
 }: Props) {
   const generatedId = useId()
   const triggerId = id ?? generatedId
@@ -133,9 +144,10 @@ export function Dropdown({
         id={triggerId}
         className={cx(
           'flex min-h-11 w-full items-center justify-between gap-2 border bg-surface px-3 py-2 text-left text-base leading-snug text-heading transition hover:border-primary-300 aria-expanded:border-primary-500 aria-expanded:ring-4 aria-expanded:ring-primary-500/15 focus-visible:outline-none focus-visible:border-primary-500 focus-visible:ring-4 focus-visible:ring-primary-500/15',
-          variant === 'pill'
-            ? 'rounded-pill border-border pl-4 text-[15px] font-medium shadow-card'
-            : 'rounded-control border-border',
+          variant === 'pill' && 'rounded-pill border-border pl-4 text-[15px] font-medium shadow-card',
+          variant === 'field' && 'rounded-control border-border',
+          variant === 'toolbar' &&
+            'rounded-control border-border px-4 text-[15px] font-semibold shadow-card',
         )}
         role="combobox"
         aria-controls={listId}
@@ -147,7 +159,10 @@ export function Dropdown({
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleKeyDown}
       >
-        <span className="min-w-0 truncate">{selected?.label ?? placeholder}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          {icon && <span className="shrink-0 text-heading">{icon}</span>}
+          <span className="min-w-0 truncate">{triggerLabel ?? selected?.label ?? placeholder}</span>
+        </span>
         <span
           className={cx('shrink-0 text-muted transition-transform duration-200', open && 'rotate-180')}
         >
@@ -158,7 +173,7 @@ export function Dropdown({
       {open && (
         <ul
           className={cx(
-            popover,
+            'absolute z-20 max-h-70 overflow-y-auto overscroll-contain rounded-control border border-border bg-surface p-1.5 shadow-dropdown animate-pop',
             // Se ancla al borde derecho y crece hacia la izquierda: el
             // disparador puede ser angosto (el filtro de país lo es) y los
             // nombres largos no deben cortarse ni salirse de la pantalla.
@@ -176,9 +191,9 @@ export function Dropdown({
               aria-selected={option.value === value}
               data-active={index === active || undefined}
               className={cx(
-                optionClass,
+                'cursor-pointer rounded-lg px-3 py-2 text-[15px] text-body transition-colors',
                 'flex items-center justify-between gap-3',
-                index === active && optionActive,
+                index === active && 'bg-secondary-50 text-heading',
                 option.value === value && 'font-semibold text-primary-700',
               )}
               // mousedown y no click: el blur del botón cerraría la lista antes

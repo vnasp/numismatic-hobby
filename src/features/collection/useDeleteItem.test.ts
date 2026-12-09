@@ -22,6 +22,7 @@ function entry(id: string): CollectionEntry {
     issuerCode: 'chili',
     issuerName: 'Chile',
     continent: 'América',
+    issuerFlag: null,
     reference: null,
     issueYear: null,
     gregorianYear: null,

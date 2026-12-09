@@ -22,7 +22,7 @@ import { ConfirmStep } from "./ConfirmStep";
 import { FlowBar } from "./FlowBar";
 import { Stepper, type StepIndex } from "./Stepper";
 import { saveItem } from "./saveItem";
-import { alert, block, button, card, cx, eyebrow, hint, linkButton, pageStack, sectionHead } from "../../ui/classes";
+import { cx } from "../../lib/cx";
 
 const EMPTY_VALUES: ItemFormValues = {
   grade: null,
@@ -179,14 +179,14 @@ export function AddCoinPage() {
         onClose={() => navigate("/")}
       />
 
-      <main className={cx(pageStack, "pt-4")}>
+      <main className={cx("mx-auto w-full max-w-content flex-1 px-4 pb-16 md:px-8 flex flex-col gap-4", "pt-4")}>
         <Stepper current={step} />
 
         {step === 0 && (
           <>
             <div className="flex flex-col gap-1">
               <h2>Busca la moneda en el catálogo</h2>
-              <p className={hint}>
+              <p className="text-[13px] leading-normal text-muted">
                 Usa el número KM o Y# y, si lo sabes, selecciona el país.
               </p>
             </div>
@@ -205,11 +205,11 @@ export function AddCoinPage() {
               search.data.choice === "ambos" &&
               search.data.usedCatalogue === "KM" &&
               lastSearch && (
-                <p className={hint}>
+                <p className="text-[13px] leading-normal text-muted">
                   Estos resultados son del catálogo KM.{" "}
                   <button
                     type="button"
-                    className={linkButton}
+                    className="inline-flex items-center gap-1.5 text-left text-[15px] font-semibold text-primary-700 underline decoration-primary-300 underline-offset-[3px] transition-colors hover:text-primary-800 hover:decoration-current"
                     onClick={() =>
                       handleSearch(lastSearch.km, lastSearch.issuer, "Y")
                     }
@@ -223,7 +223,7 @@ export function AddCoinPage() {
               search.data.types.length > 0 &&
               search.data.choice === "ambos" &&
               search.data.usedCatalogue === "Y" && (
-                <p className={hint}>
+                <p className="text-[13px] leading-normal text-muted">
                   <strong>KM #{search.data.typedKm}</strong> no dio resultados,
                   así que se buscó en Yeoman: Numista referencia esta moneda
                   como <strong>Y #{search.data.usedKm}</strong>.
@@ -234,7 +234,7 @@ export function AddCoinPage() {
               search.data.types.length > 0 &&
               search.data.usedCatalogue === "KM" &&
               search.data.usedKm !== search.data.typedKm && (
-                <p className={hint}>
+                <p className="text-[13px] leading-normal text-muted">
                   <strong>KM #{search.data.typedKm}</strong> no dio resultados,
                   así que se buscó <strong>KM #{search.data.usedKm}</strong>: en
                   esta moneda Numista trata la variante como una emisión y no
@@ -245,15 +245,15 @@ export function AddCoinPage() {
 
             {search.data && !selected && (
               <>
-                <div className={sectionHead}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
                   <h2>Resultados</h2>
-                  <p className={eyebrow}>
+                  <p className="text-xs font-bold tracking-[0.09em] text-muted uppercase">
                     {search.data.types.length === 1
                       ? "1 resultado"
                       : `${search.data.types.length} resultados`}
                   </p>
                 </div>
-                <p className={hint}>
+                <p className="text-[13px] leading-normal text-muted">
                   Selecciona la moneda que coincide con la tuya.
                 </p>
                 <TypeResultList
@@ -270,10 +270,10 @@ export function AddCoinPage() {
 
             {selected && (
               <>
-                <div className={card}>
+                <div className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">
                   <TypeSummary type={selected.type} />
                 </div>
-                <div className={card}>
+                <div className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">
                   <IssuePicker
                     issues={selected.issues}
                     selectedId={issueId}
@@ -281,7 +281,7 @@ export function AddCoinPage() {
                   />
                 </div>
                 {duplicate && (
-                  <p className={alert.error} role="alert">
+                  <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
                     <strong>{duplicate.title}</strong>
                     {issue
                       ? ` (${issueLabel(issue)})`
@@ -294,7 +294,7 @@ export function AddCoinPage() {
 
                 <button
                   type="button"
-                  className={cx(button.primary, block)}
+                  className={cx("inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-primary-600 text-white shadow-card hover:enabled:bg-primary-700 hover:enabled:shadow-elevated active:enabled:scale-[0.98]", "w-full")}
                   onClick={() => setStep(1)}
                   disabled={Boolean(duplicate)}
                 >
@@ -309,7 +309,7 @@ export function AddCoinPage() {
           <>
             <div className="flex flex-col gap-1">
               <h2>Describe tu ejemplar</h2>
-              <p className={hint}>
+              <p className="text-[13px] leading-normal text-muted">
                 Todo es opcional: puedes completarlo más adelante.
               </p>
             </div>
@@ -336,7 +336,7 @@ export function AddCoinPage() {
         )}
 
         {error && (
-          <p className={alert.error} role="alert">
+          <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
             {error instanceof NumistaQuotaError
               ? "Se agotó la cuota mensual de la API de Numista. Las monedas ya consultadas siguen disponibles; vuelve a intentarlo el próximo mes."
               : error.message}

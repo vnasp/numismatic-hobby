@@ -30,7 +30,8 @@ import {
   type StatsDimension,
   type StatsFilter,
 } from './statsFilter'
-import { alert, card, cx, notice, noticeTitle, pageStack } from '../../ui/classes'
+import { cx } from '../../lib/cx'
+import { FlightLoader } from '../shell/FlightLoader'
 
 /* Auto-ajuste y no columnas fijas: con sesión se suma una cuarta cifra, y
    con tres fijas quedaba sola en su fila. */
@@ -257,19 +258,19 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
   }
 
   return (
-    <main className={pageStack}>
+    <main className="mx-auto w-full max-w-content flex-1 px-4 pb-16 md:px-8 flex flex-col gap-4">
       {header}
 
-      {isLoading && <p className={notice}>Cargando colección…</p>}
+      {isLoading && <FlightLoader>Cargando colección…</FlightLoader>}
       {error != null && (
-        <p className={alert.error} role="alert">
+        <p className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-[15px] leading-normal text-red-800" role="alert">
           {(error as Error).message}
         </p>
       )}
 
       {!isLoading && entries.length === 0 && !error && (
-        <div className={notice}>
-          <p className={noticeTitle}>Todavía no hay nada que contar</p>
+        <div className="px-4 py-12 text-center leading-relaxed text-muted">
+          <p className="mb-2 font-display text-lg font-bold text-heading">Todavía no hay nada que contar</p>
           <p>Las estadísticas aparecen en cuanto haya monedas en la colección.</p>
         </div>
       )}
@@ -306,8 +307,8 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
           {action}
 
           {visible.length === 0 && (
-            <div className={notice}>
-              <p className={noticeTitle}>Ninguna moneda cumple ese cruce</p>
+            <div className="px-4 py-12 text-center leading-relaxed text-muted">
+              <p className="mb-2 font-display text-lg font-bold text-heading">Ninguna moneda cumple ese cruce</p>
               <p>Quita alguno de los filtros de arriba para volver a ver números.</p>
             </div>
           )}
@@ -316,7 +317,7 @@ export function StatsView({ entries, isLoading, error, header, showPrivate = fal
               valor y valores en distintas monedas. Cada una lleva su total: no
               hay tipo de cambio con que sumarlas. */}
           {showPrivate && (totals.length > 0 || unvalued < visible.length) && (
-            <section className={card}>
+            <section className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">
               <h2 className="mb-4">Valoración</h2>
               <ul className={figures}>
                 {totals.map((total) => (

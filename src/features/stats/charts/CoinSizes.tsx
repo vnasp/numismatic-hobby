@@ -1,5 +1,5 @@
 import { SELECTED, rampStep } from '../palette'
-import { cx } from '../../../ui/classes'
+import { cx } from '../../../lib/cx'
 
 export interface SizeSlice {
   /** La etiqueta del cartón: `25 mm`, o el grupo de las más grandes. */

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { card, cx } from '../../../ui/classes'
+import { cx } from '../../../lib/cx'
 
 export interface ChartDatum {
   label: string
@@ -40,7 +40,7 @@ export function ChartCard({ title, hint, data, column, children }: Props) {
   const total = data.reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <section className={cx(card, 'animate-fade-up')}>
+    <section className={cx('rounded-card border border-border bg-surface p-4 shadow-card md:p-6', 'animate-fade-up')}>
       <h2 className={hint ? 'mb-1' : 'mb-4'}>{title}</h2>
       {hint && <p className="mb-4 text-[13px] leading-normal text-muted">{hint}</p>}
       {children}
