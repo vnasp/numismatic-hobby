@@ -3,6 +3,7 @@ import * as api from "./numistaApi.ts";
 import {
   readCachedType,
   writeCachedType,
+  flaggedRegionsCount,
   regionsCount,
   readCachedIssuers,
   writeCachedIssuers,
@@ -207,12 +208,16 @@ Deno.serve(async (req) => {
       }
 
       case "listIssuers": {
-        // Puebla coins_regions desde GET /issuers una única vez en toda la
-        // vida de la app: si la tabla ya tiene filas, es un no-op que no
-        // gasta cuota de la API. La usuaria paga esa cuota, así que este
-        // op nunca debe volver a llamar a Numista una vez poblada la tabla.
+        // Puebla coins_regions desde GET /issuers: si la tabla ya tiene
+        // filas, es un no-op que no gasta cuota de la API. La usuaria paga
+        // esa cuota, así que este op no debe volver a llamar a Numista una
+        // vez poblada la tabla.
+        //
+        // La única excepción es una sola vez: las tablas pobladas antes de
+        // que se guardaran las banderas no tienen ninguna, y la misma
+        // llamada las completa. En cuanto haya una bandera, no se repite.
         const existing = await regionsCount(db);
-        if (existing > 0) {
+        if (existing > 0 && (await flaggedRegionsCount(db)) > 0) {
           return json({
             populated: false,
             count: existing,

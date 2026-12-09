@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { PersonIcon } from './icons'
+import { cx } from '../../lib/cx'
 
 export function AccountMenu() {
   const { signOut } = useAuth()
@@ -28,10 +29,10 @@ export function AccountMenu() {
   }, [isOpen])
 
   return (
-    <div className="account" ref={container}>
+    <div className="relative shrink-0" ref={container}>
       <button
         type="button"
-        className="account__trigger"
+        className="grid size-11 place-items-center rounded-full border border-white/70 bg-surface/80 text-heading shadow-card backdrop-blur transition-colors hover:border-primary-300 hover:text-primary-700"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label="Tu cuenta"
@@ -41,8 +42,13 @@ export function AccountMenu() {
       </button>
 
       {isOpen && (
-        <div className="account__menu" role="menu">
-          <button type="button" role="menuitem" onClick={() => signOut()}>
+        <div className={cx('absolute z-20 max-h-70 overflow-y-auto overscroll-contain rounded-control border border-border bg-surface p-1.5 shadow-dropdown animate-pop', 'top-[calc(100%+8px)] right-0 min-w-45')} role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className={cx('cursor-pointer rounded-lg px-3 py-2 text-[15px] text-body transition-colors', 'w-full text-left whitespace-nowrap hover:bg-secondary-50 hover:text-heading')}
+            onClick={() => signOut()}
+          >
             Cerrar sesión
           </button>
         </div>

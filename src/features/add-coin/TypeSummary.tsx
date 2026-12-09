@@ -21,22 +21,25 @@ export function TypeSummary({ type }: Props) {
   const facts = typeFacts(type)
 
   return (
-    <article className="type-summary">
+    <article className="flex items-start gap-4">
       {thumbnail && (
-        <span className="type-summary__disc">
-          <img className="type-summary__img" src={thumbnail} alt="" width={72} height={72} />
+        <span className="size-19 shrink-0 overflow-hidden rounded-full bg-coin-sky shadow-[0_8px_18px_-8px_rgb(17_46_70/50%)]">
+          <img className="size-full object-cover" src={thumbnail} alt="" width={72} height={72} />
         </span>
       )}
-      <div className="type-summary__text">
-        <h3 className="type-summary__title">{type.title}</h3>
-        {type.issuer?.name && <p className="type-summary__line">{type.issuer.name}</p>}
-        {reference && <p className="type-summary__line">{formatReference(reference)}</p>}
-        {years && <p className="type-summary__line">{years}</p>}
+      <div className="min-w-0">
+        <h3 className="mb-1 text-[19px]">{type.title}</h3>
+        {type.issuer?.name && <p className="text-sm leading-normal text-muted">{type.issuer.name}</p>}
+        {reference && <p className="text-sm leading-normal text-muted">{formatReference(reference)}</p>}
+        {years && <p className="text-sm leading-normal text-muted">{years}</p>}
 
         {facts.length > 0 && (
-          <ul className="type-summary__facts">
+          <ul className="mt-3 flex flex-wrap gap-1.5">
             {facts.map((fact) => (
-              <li key={fact} className="chip">
+              <li
+                key={fact}
+                className="rounded-pill bg-secondary-50 px-2.5 py-0.5 text-xs whitespace-nowrap text-secondary-700 ring-1 ring-secondary-300/40 ring-inset"
+              >
                 {fact}
               </li>
             ))}

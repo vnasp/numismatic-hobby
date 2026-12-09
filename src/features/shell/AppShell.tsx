@@ -1,15 +1,14 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { TabBar } from './TabBar'
+import { PageFallback } from './PageFallback'
 
-/**
- * Armazón de las cuatro secciones con pestañas. `/agregar` queda fuera a
- * propósito: es un flujo con principio y fin, y mostrar la navegación
- * invitaría a abandonarlo a medio llenar.
- */
 export function AppShell() {
   return (
-    <div className="app app--tabbed">
-      <Outlet />
+    <div className="flex w-full flex-1 flex-col pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
+      <Suspense fallback={<PageFallback />}>
+        <Outlet />
+      </Suspense>
       <TabBar />
     </div>
   )

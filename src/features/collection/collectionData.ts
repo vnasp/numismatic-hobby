@@ -45,7 +45,15 @@ export interface CollectionFilter {
   query: string
   country: string | null
   continent?: string | null
+  /** Desde y hasta qué año, inclusive, en años gregorianos. */
+  yearFrom?: number | null
+  yearTo?: number | null
+  /** Un estado de conservación, o `UNGRADED` para las que no lo tienen. */
+  grade?: string | null
 }
+
+/** Valor del filtro de conservación para las monedas sin estado anotado. */
+export const UNGRADED = 'sin-estado'
 
 /** Emisor sin continente asignado en `coins_regions`. */
 export const UNKNOWN_CONTINENT = 'Sin continente'
@@ -82,7 +90,7 @@ export function inContinent(entry: CollectionEntry, continent: string | null | u
 }
 
 /**
- * Filtra en el cliente sobre la colección ya cargada: son 200 y tantas fichas
+ * Filtra en el cliente sobre la colección ya cargada: son 500 y tantas fichas
  * en memoria, así que no hace falta volver a Postgres por cada tecla.
  *
  * La búsqueda es insensible a acentos y mayúsculas (misma normalización que
@@ -91,13 +99,19 @@ export function inContinent(entry: CollectionEntry, continent: string | null | u
  */
 export function filterEntries(
   entries: CollectionEntry[],
-  { query, country, continent }: CollectionFilter,
+  { query, country, continent, yearFrom, yearTo, grade }: CollectionFilter,
 ): CollectionEntry[] {
   const needle = normalizeForSearch(query)
 
   return entries.filter((entry) => {
     if (!inContinent(entry, continent)) return false
     if (country && (entry.issuerName ?? UNKNOWN_COUNTRY) !== country) return false
+    // Con un rango de años puesto, las monedas sin fecha quedan fuera: no se
+    // puede decir que estén dentro.
+    const year = entry.gregorianYear
+    if (yearFrom != null && (year == null || year < yearFrom)) return false
+    if (yearTo != null && (year == null || year > yearTo)) return false
+    if (grade && (grade === UNGRADED ? entry.grade !== null : entry.grade !== grade)) return false
     if (!needle) return true
 
     const haystack = normalizeForSearch(
@@ -192,6 +206,44 @@ export function sortEntries(entries: CollectionEntry[], sort: CollectionSort): C
       second(a, b) ||
       collator.compare(a.title, b.title),
   )
+}
+
+/** Los órdenes que agrupan por continente y país, y admiten encabezados. */
+export function sortGroupsByCountry(sort: CollectionSort): boolean {
+  return sort === 'km' || sort === 'anio'
+}
+
+export interface CountryGroup {
+  key: string
+  country: string
+  continent: string
+  entries: CollectionEntry[]
+}
+
+/**
+ * Corta en tramos por país una lista ya ordenada por continente y país.
+ *
+ * No reordena ni junta tramos separados: agrupa lo consecutivo. Así respeta
+ * el orden que ya trae la lista y sirve igual para un pedazo de ella, como
+ * las fichas montadas hasta ahora.
+ */
+export function groupByCountry(entries: CollectionEntry[]): CountryGroup[] {
+  const groups: CountryGroup[] = []
+
+  for (const entry of entries) {
+    const country = entry.issuerName ?? UNKNOWN_COUNTRY
+    const continent = entry.continent ?? UNKNOWN_CONTINENT
+    const key = `${continent}|${country}`
+    const last = groups.at(-1)
+
+    if (last?.key === key) {
+      last.entries.push(entry)
+    } else {
+      groups.push({ key, country, continent, entries: [entry] })
+    }
+  }
+
+  return groups
 }
 
 export interface ValueTotal {

@@ -22,6 +22,7 @@ interface Row {
   issue_gregorian_year: number | null
   mint_letter: string | null
   continent: string | null
+  issuer_flag: string | null
   type_refs: NumistaReference[] | null
   issue_refs: NumistaReference[] | null
 }
@@ -54,7 +55,7 @@ export function usePublicCollection({ enabled = true }: { enabled?: boolean } = 
           issuer_code, issuer_name, composition_text, weight, size,
           obverse_thumbnail, reverse_thumbnail,
           issue_year, issue_gregorian_year, mint_letter, continent,
-          type_refs, issue_refs
+          type_refs, issue_refs, issuer_flag
         `,
         )
         .order('created_at', { ascending: false })
@@ -73,6 +74,7 @@ export function usePublicCollection({ enabled = true }: { enabled?: boolean } = 
         issuerCode: row.issuer_code,
         issuerName: row.issuer_name,
         continent: row.continent,
+        issuerFlag: row.issuer_flag,
         reference: preferredReference(row.issue_refs, row.type_refs),
         issueYear: row.issue_year,
         gregorianYear: row.issue_gregorian_year ?? row.issue_year,

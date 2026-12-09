@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cx } from '../../../lib/cx'
 
 export interface ChartDatum {
   label: string
@@ -22,6 +23,11 @@ interface Props {
   data: ChartDatum[]
   /** Encabezado de la primera columna de esa tabla. */
   column: string
+  /**
+   * Sin tabla cuando el gráfico ya trae su propia leyenda con los números,
+   * como la dona: repetirlos plegados abajo no agrega nada.
+   */
+  table?: boolean
   children: ReactNode
 }
 
@@ -32,39 +38,43 @@ interface Props {
  * La tabla no es un extra: un gráfico es una forma de leer, no la única, y
  * quien navega con lector de pantalla, quien no distingue dos tonos o quien
  * simplemente quiere el número exacto tiene que poder llegar a él sin pasar
- * por el dibujo. Por eso va siempre, en todos los gráficos, y no sólo en los
- * que quedaron apretados.
+ * por el dibujo. Por eso va en todos los gráficos, salvo en los que ya
+ * muestran cada número en su leyenda.
  */
-export function ChartCard({ title, hint, data, column, children }: Props) {
+export function ChartCard({ title, hint, data, column, table = true, children }: Props) {
   const total = data.reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <section className="card stats__section">
-      <h2>{title}</h2>
-      {hint && <p className="stats__hint">{hint}</p>}
+    <section className={cx('rounded-card border border-border bg-surface p-4 shadow-card md:p-6', 'animate-fade-up')}>
+      <h2 className={hint ? 'mb-1' : 'mb-4'}>{title}</h2>
+      {hint && <p className="mb-4 text-[13px] leading-normal text-muted">{hint}</p>}
       {children}
 
-      <details className="chart-table">
-        <summary className="chart-table__summary">Ver los números</summary>
-        <table className="chart-table__table">
-          <thead>
-            <tr>
-              <th scope="col">{column}</th>
-              <th scope="col">Monedas</th>
-              <th scope="col">Parte</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((item) => (
-              <tr key={item.label}>
-                <th scope="row">{item.label}</th>
-                <td>{item.count}</td>
-                <td>{total ? `${Math.round((item.count / total) * 100)} %` : '—'}</td>
+      {table && (
+        <details className="group/table mt-5 border-t border-border pt-3">
+          <summary className="text-[13px] font-semibold text-muted transition-colors hover:text-primary-700">
+            Ver los números
+          </summary>
+          <table className="mt-3 w-full border-collapse text-[13px] [&_td]:border-b [&_td]:border-border [&_td]:px-1 [&_td]:py-2 [&_td]:font-mono [&_td]:text-muted [&_td]:tabular-nums [&_th]:border-b [&_th]:border-border [&_th]:px-1 [&_th]:py-2 [&_th]:text-left [&_tbody_th]:font-normal [&_tbody_th]:text-heading [&_thead_th]:text-[11px] [&_thead_th]:font-semibold [&_thead_th]:tracking-wider [&_thead_th]:text-muted [&_thead_th]:uppercase">
+            <thead>
+              <tr>
+                <th scope="col">{column}</th>
+                <th scope="col">Monedas</th>
+                <th scope="col">Parte</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+            </thead>
+            <tbody>
+              {data.map((item) => (
+                <tr key={item.label}>
+                  <th scope="row">{item.label}</th>
+                  <td>{item.count}</td>
+                  <td>{total ? `${Math.round((item.count / total) * 100)} %` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
     </section>
   )
 }
@@ -87,7 +97,7 @@ export function ChartLegend({
   onSelect: (value: string) => void
 }) {
   return (
-    <ul className="chart-legend">
+    <ul className="mt-4 flex flex-wrap gap-2">
       {data.map((item) => {
         const value = item.value ?? item.label
         const active = selected === value
@@ -95,18 +105,23 @@ export function ChartLegend({
           <li key={item.label}>
             <button
               type="button"
-              className={`chart-legend__item${active ? ' chart-legend__item--active' : ''}`}
+              className={cx(
+                'inline-flex items-center gap-2 rounded-pill border px-3 py-1.5 text-[13px] transition-colors disabled:cursor-default',
+                active
+                  ? 'border-primary-300 bg-primary-50 text-heading'
+                  : 'border-border text-body enabled:hover:border-primary-300 enabled:hover:text-heading',
+              )}
               aria-pressed={item.inert ? undefined : active}
               disabled={item.inert}
               onClick={() => onSelect(value)}
             >
               <span
-                className="chart-legend__swatch"
+                className="size-2.5 rounded-[3px]"
                 style={{ background: item.color }}
                 aria-hidden="true"
               />
-              <span className="chart-legend__label">{item.label}</span>
-              <span className="chart-legend__count">{item.count}</span>
+              <span>{item.label}</span>
+              <span className="font-mono text-muted">{item.count}</span>
             </button>
           </li>
         )

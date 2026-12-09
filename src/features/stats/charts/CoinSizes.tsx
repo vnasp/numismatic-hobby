@@ -1,4 +1,5 @@
-import { rampStep } from '../palette'
+import { SELECTED, rampStep } from '../palette'
+import { cx } from '../../../lib/cx'
 
 export interface SizeSlice {
   /** La etiqueta del cartón: `25 mm`, o el grupo de las más grandes. */
@@ -34,7 +35,7 @@ export function CoinSizes({ slices, selected, onSelect }: Props) {
   if (slices.length === 0) return null
 
   return (
-    <ul className="coin-sizes">
+    <ul className="flex flex-wrap items-end gap-3">
       {slices.map((slice, index) => {
         const active = selected === slice.label
         const diameter = Math.round(slice.mm * SCALE)
@@ -43,27 +44,29 @@ export function CoinSizes({ slices, selected, onSelect }: Props) {
           <li key={slice.label}>
             <button
               type="button"
-              className={`coin-size${active ? ' coin-size--active' : ''}${
-                selected != null && !active ? ' coin-size--dimmed' : ''
-              }`}
+              className={cx(
+                'flex flex-col items-center gap-1 rounded-control border p-2 transition',
+                active ? 'border-primary-300 bg-primary-50' : 'border-transparent hover:border-border',
+                selected != null && !active && 'opacity-40',
+              )}
               aria-pressed={active}
               onClick={() => onSelect(slice.label)}
             >
               {/* El disco vive en una caja de altura fija para que todas las
                   etiquetas queden alineadas aunque los discos no lo estén. */}
-              <span className="coin-size__disc-box">
+              <span className="flex h-26 items-end justify-center">
                 <span
-                  className="coin-size__disc"
+                  className="rounded-full shadow-[inset_0_-3px_6px_rgb(0_0_0/12%)]"
                   style={{
                     inlineSize: `${diameter}px`,
                     blockSize: `${diameter}px`,
-                    background: active ? 'var(--gold-bright)' : rampStep(index, slices.length),
+                    background: active ? SELECTED : rampStep(index, slices.length),
                   }}
                   aria-hidden="true"
                 />
               </span>
-              <span className="coin-size__count">{slice.count}</span>
-              <span className="coin-size__label">{slice.label}</span>
+              <span className="font-mono text-sm font-semibold text-heading">{slice.count}</span>
+              <span className="text-[11px] whitespace-nowrap text-muted">{slice.label}</span>
             </button>
           </li>
         )

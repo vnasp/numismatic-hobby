@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { StatsPage, StatsShell } from './StatsPage'
@@ -36,6 +36,7 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     issuerCode: 'chili',
     issuerName: 'Chile',
     continent: 'América',
+    issuerFlag: null,
     reference: null,
     issueYear: 1955,
     mintLetter: null,
@@ -152,7 +153,7 @@ test('cruza dos gráficos: al elegir un continente el resto se recalcula', async
   await user.click(screen.getByRole('button', { name: /^América/ }))
 
   // La cifra de arriba pasa a decir cuántas de las tres quedaron.
-  const cifra = screen.getByText('de 3 monedas').closest('.figure')!
+  const cifra = screen.getByText('de 3 monedas').closest('[data-figure]')!
   expect(cifra).toHaveTextContent('2')
 })
 
@@ -206,11 +207,29 @@ test('con un cruce armado, la descarga dice que baja sólo ese cruce', async () 
 })
 
 test('cada gráfico deja sus números también en una tabla', () => {
-  entries = [entry({ continent: 'América' }), entry({ continent: 'Europa' })]
+  entries = [
+    entry({ continent: 'América', gregorianYear: 1920 }),
+    entry({ continent: 'Europa', gregorianYear: 1990 }),
+  ]
   renderStats()
 
   // Un gráfico es una forma de leer, no la única.
   expect(screen.getAllByText('Ver los números').length).toBeGreaterThan(0)
+})
+
+test('la dona lleva los números en su leyenda y no repite la tabla', () => {
+  entries = [
+    entry({ continent: 'América' }),
+    entry({ continent: 'América' }),
+    entry({ continent: 'América' }),
+    entry({ continent: 'Europa' }),
+  ]
+  renderStats()
+
+  const card = screen.getByRole('heading', { name: 'Por continente' }).closest('section')!
+  expect(within(card).getByRole('button', { name: /^América\s*3\s*75 %$/ })).toBeInTheDocument()
+  expect(within(card).getByRole('button', { name: /^Europa\s*1\s*25 %$/ })).toBeInTheDocument()
+  expect(within(card).queryByText('Ver los números')).not.toBeInTheDocument()
 })
 
 /* -------------------------------------------------------------------------
@@ -266,17 +285,19 @@ test('sin sesión también se puede cruzar lo que sí se muestra', async () => {
 
   await user.click(screen.getByRole('button', { name: /^América/ }))
 
-  expect(screen.getByText('de 3 monedas').closest('.figure')).toHaveTextContent('2')
+  expect(screen.getByText('de 3 monedas').closest('[data-figure]')).toHaveTextContent('2')
 })
 
-test('el encabezado cambia con la sesión', () => {
-  entries = [entry()]
+test('lleva el mismo encabezado que la colección, según la sesión', () => {
+  entries = [entry(), entry({ issuerName: 'Perú' })]
   const { unmount } = renderStats()
-  expect(screen.getByRole('heading', { name: 'Estadísticas', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Mi colección', level: 1 })).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'Resumen' })).toHaveTextContent('2 monedas')
   unmount()
 
   renderVitrina()
-  expect(screen.getByRole('heading', { name: 'La colección en números' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Monedas del mundo', level: 1 })).toBeInTheDocument()
+  expect(screen.getByText('Colección personal de monedas')).toBeInTheDocument()
 })
 
 /* -------------------------------------------------------------------------
@@ -302,7 +323,7 @@ test('con sesión, /stats lleva la barra de cuatro secciones y el botón de agre
   const barra = screen.getByRole('navigation', { name: 'Secciones' })
   expect(barra).toHaveTextContent('Países')
   expect(screen.getByRole('link', { name: /agregar moneda/i })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Estadísticas' })).toHaveClass('tabbar__tab--active')
+  expect(screen.getByRole('link', { name: 'Estadísticas' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('sin sesión, /stats lleva la barra de la vitrina: dos secciones y sin agregar', () => {

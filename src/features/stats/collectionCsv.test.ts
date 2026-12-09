@@ -11,6 +11,7 @@ function entry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     issuerCode: 'chili',
     issuerName: 'Chile',
     continent: 'América',
+    issuerFlag: null,
     reference: { code: 'KM', number: '179a' },
     issueYear: 1955,
     gregorianYear: 1955,

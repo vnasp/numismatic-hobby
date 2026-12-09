@@ -8,6 +8,20 @@ import {
 } from './statsFilter'
 import type { YearRange } from '../collection/collectionData'
 
+/**
+ * Cada filtro crece para repartirse la fila, con un piso que deja dos por
+ * línea en el teléfono y un techo para que en el escritorio no queden
+ * estirados. En cuanto hay ancho, cada uno toma el suyo: estirados a la
+ * fuerza, cinco filtros se quedaban unos píxeles cortos y recortaban la
+ * etiqueta con puntos suspensivos.
+ */
+const filterSlot = 'min-w-0 max-w-65 flex-[1_1_150px] sm:flex-[0_1_auto]'
+
+const yearBox =
+  'flex items-center gap-2 rounded-pill border border-border bg-surface px-4 text-[13px] text-muted shadow-card transition focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/15'
+const yearInput =
+  'w-[6ch] bg-transparent py-2.5 font-mono text-sm text-heading focus-visible:outline-none'
+
 interface Props extends StatsFilterControls {
   continents: string[]
   countries: string[]
@@ -62,11 +76,12 @@ export function StatsFilterBar({
   const chips = describeFilter(filter)
 
   return (
-    <div className="stats-filters">
-      <div className="stats-filters__row">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2">
         {continents.length > 1 && (
           <Dropdown
-            className="dropdown--pill"
+            variant="pill"
+            className={filterSlot}
             ariaLabel="Filtrar por continente"
             placeholder="Continente"
             value={filter.continent ?? ''}
@@ -76,7 +91,8 @@ export function StatsFilterBar({
         )}
 
         <Dropdown
-          className="dropdown--pill"
+          variant="pill"
+            className={filterSlot}
           ariaLabel="Filtrar por país"
           placeholder="País"
           value={filter.country ?? ''}
@@ -86,7 +102,8 @@ export function StatsFilterBar({
 
         {showPrivate && (
           <Dropdown
-            className="dropdown--pill"
+            variant="pill"
+            className={filterSlot}
             ariaLabel="Filtrar por material"
             placeholder="Material"
             value={filter.material ?? ''}
@@ -97,7 +114,8 @@ export function StatsFilterBar({
 
         {showPrivate && cartons.length > 0 && (
           <Dropdown
-            className="dropdown--pill"
+            variant="pill"
+            className={filterSlot}
             ariaLabel="Filtrar por tamaño de cartón"
             placeholder="Tamaño"
             value={filter.carton ?? ''}
@@ -108,7 +126,8 @@ export function StatsFilterBar({
 
         {showPrivate && (
           <Dropdown
-            className="dropdown--pill"
+            variant="pill"
+            className={filterSlot}
             ariaLabel="Filtrar por conservación"
             placeholder="Conservación"
             value={filter.grade ?? ''}
@@ -124,10 +143,11 @@ export function StatsFilterBar({
         )}
 
         {range && (
-          <div className="stats-filters__years">
-            <label className="stats-filters__year">
+          <div className="flex gap-2">
+            <label className={yearBox}>
               <span>Desde</span>
               <input
+                className={yearInput}
                 type="number"
                 inputMode="numeric"
                 min={range.from}
@@ -139,9 +159,10 @@ export function StatsFilterBar({
                 }
               />
             </label>
-            <label className="stats-filters__year">
+            <label className={yearBox}>
               <span>Hasta</span>
               <input
+                className={yearInput}
                 type="number"
                 inputMode="numeric"
                 min={range.from}
@@ -158,13 +179,13 @@ export function StatsFilterBar({
       </div>
 
       {isFilterActive(filter) && (
-        <div className="stats-filters__active">
-          <ul className="chips">
+        <div className="flex flex-wrap items-center gap-2">
+          <ul className="flex flex-wrap gap-2">
             {chips.map((chip) => (
               <li key={chip.dimension}>
                 <button
                   type="button"
-                  className="chip"
+                  className="inline-flex items-center gap-2 rounded-pill border border-primary-200 bg-primary-50 px-3 py-2 text-[13px] font-semibold text-primary-800 transition-colors hover:bg-primary-100 animate-pop"
                   onClick={() => clear(chip.dimension)}
                   aria-label={`Quitar el filtro ${chip.label}`}
                 >
@@ -174,7 +195,7 @@ export function StatsFilterBar({
               </li>
             ))}
           </ul>
-          <button type="button" className="btn btn--ghost" onClick={() => clear()}>
+          <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-[15px] leading-tight font-semibold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent text-muted hover:enabled:bg-secondary-50 hover:enabled:text-heading" onClick={() => clear()}>
             Limpiar todo
           </button>
         </div>

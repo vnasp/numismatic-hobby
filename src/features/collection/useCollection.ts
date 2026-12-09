@@ -28,6 +28,8 @@ export interface CollectionEntry {
   issuerName: string | null
   /** Continente del emisor según `coins_regions`, si está asignado. */
   continent: string | null
+  /** URL de la bandera del emisor que da Numista, si se guardó. */
+  issuerFlag: string | null
   /** KM de la moneda o, si no tiene, su número Yeoman (Y#). */
   reference: CatalogueReference | null
   /** Año tal como está en la moneda, en su propio calendario. */
@@ -130,7 +132,7 @@ export function useCollection({ enabled = true }: { enabled?: boolean } = {}) {
       }
 
       const rows = data as unknown as Row[]
-      const continents = await readContinents(rows)
+      const regions = await readRegions(rows)
 
       return rows.map((row) => ({
         id: row.id,
@@ -140,7 +142,8 @@ export function useCollection({ enabled = true }: { enabled?: boolean } = {}) {
         title: row.coins_types.title,
         issuerCode: row.coins_types.issuer_code,
         issuerName: row.coins_types.issuer_name,
-        continent: continents.get(row.coins_types.issuer_code ?? '') ?? null,
+        continent: regions.get(row.coins_types.issuer_code ?? '')?.continent ?? null,
+        issuerFlag: regions.get(row.coins_types.issuer_code ?? '')?.flag ?? null,
         // Las referencias se leen de `raw` y no de `km_number` porque esa
         // columna sólo guarda KM, y hay países (Venezuela) que Numista sólo
         // referencia por Y#. La emisión va antes que el tipo: es más
@@ -182,16 +185,18 @@ export function useCollection({ enabled = true }: { enabled?: boolean } = {}) {
 }
 
 /**
- * Continente de cada emisor presente en la colección.
+ * Continente y bandera de cada emisor presente en la colección.
  *
  * Va en una consulta aparte porque `coins_regions` no tiene clave foránea
  * desde `coins_types`, así que PostgREST no puede incrustarla. Se piden sólo
  * los emisores de la colección, no los ~10.000 de la tabla.
  *
- * Si falla, la colección se muestra igual, sin continentes: es un dato para
- * filtrar, no para ver las monedas.
+ * Si falla, la colección se muestra igual, sin continentes ni banderas: son
+ * datos para filtrar y adornar, no para ver las monedas.
  */
-async function readContinents(rows: Row[]): Promise<Map<string, string>> {
+async function readRegions(
+  rows: Row[],
+): Promise<Map<string, { continent: string | null; flag: string | null }>> {
   const codes = [
     ...new Set(rows.map((row) => row.coins_types.issuer_code).filter((code): code is string => !!code)),
   ]
@@ -199,7 +204,7 @@ async function readContinents(rows: Row[]): Promise<Map<string, string>> {
 
   const { data, error } = await supabase
     .from('coins_regions')
-    .select('issuer_code, continent')
+    .select('issuer_code, continent, flag_url')
     .in('issuer_code', codes)
 
   if (error) {
@@ -208,8 +213,8 @@ async function readContinents(rows: Row[]): Promise<Map<string, string>> {
   }
 
   return new Map(
-    (data as { issuer_code: string; continent: string | null }[])
-      .filter((region) => region.continent)
-      .map((region) => [region.issuer_code, region.continent as string]),
+    (data as { issuer_code: string; continent: string | null; flag_url?: string | null }[]).map(
+      (region) => [region.issuer_code, { continent: region.continent, flag: region.flag_url ?? null }],
+    ),
   )
 }

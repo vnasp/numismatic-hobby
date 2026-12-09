@@ -1,11 +1,3 @@
-/**
- * Íconos de la navegación, en SVG inline.
- *
- * Van como componentes y no como archivos ni como fuente de íconos para que
- * hereden `currentColor` (la pestaña activa se pinta con el acento sin lógica
- * extra) y para no sumar una petición de red a una PWA que ya precachea todo.
- */
-
 interface IconProps {
   size?: number
 }
@@ -29,7 +21,6 @@ function Icon({ size = 24, children }: IconProps & { children: React.ReactNode }
   )
 }
 
-/** Monedas apiladas: la colección. */
 export function CoinsIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -66,6 +57,15 @@ export function ChartIcon(props: IconProps) {
       <path d="M10 20V4" />
       <path d="M16 20v-7" />
       <path d="M21 20H3" />
+    </Icon>
+  )
+}
+
+export function PinIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.4" />
     </Icon>
   )
 }
@@ -159,6 +159,26 @@ export function ListIcon(props: IconProps) {
   )
 }
 
+/** Tres reguladores: abre los filtros. */
+export function SlidersIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+      <path d="M15 4v4M9 10v4M17 16v4" />
+    </Icon>
+  )
+}
+
+/** Flecha hacia abajo con renglones decrecientes: ordenar. */
+export function SortIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5" />
+      <path d="M13 6h8M13 10h6M13 14h4" />
+    </Icon>
+  )
+}
+
 export function ChevronDownIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -175,7 +195,6 @@ export function ChevronRightIcon(props: IconProps) {
   )
 }
 
-/** Flecha hacia una bandeja: descargar. */
 export function DownloadIcon(props: IconProps) {
   return (
     <Icon {...props}>

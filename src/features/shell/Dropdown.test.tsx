@@ -67,7 +67,7 @@ test('Fin salta a la última opción y Escape cierra sin elegir', async () => {
   const disparador = screen.getByRole('combobox', { name: 'Continente' })
   disparador.focus()
   await user.keyboard('{ArrowDown}{End}')
-  expect(screen.getByRole('option', { name: 'Asia' })).toHaveClass('dropdown__option--active')
+  expect(screen.getByRole('option', { name: 'Asia' })).toHaveAttribute('data-active', 'true')
 
   await user.keyboard('{Escape}')
   expect(screen.queryByRole('listbox')).not.toBeInTheDocument()

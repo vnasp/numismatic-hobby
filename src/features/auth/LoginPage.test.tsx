@@ -4,12 +4,11 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LoginPage } from './LoginPage'
 
 const signIn = vi.fn()
-const signUp = vi.fn()
 let mockSession: { user: { id: string } } | null = null
 let mockLoading = false
 
 vi.mock('./AuthProvider', () => ({
-  useAuth: () => ({ session: mockSession, loading: mockLoading, signIn, signUp, signOut: vi.fn() }),
+  useAuth: () => ({ session: mockSession, loading: mockLoading, signIn, signOut: vi.fn() }),
 }))
 
 function renderLoginPage() {
@@ -25,10 +24,14 @@ function renderLoginPage() {
 
 beforeEach(() => {
   signIn.mockReset()
-  signUp.mockReset()
-  signUp.mockResolvedValue({ needsEmailConfirmation: false })
   mockSession = null
   mockLoading = false
+})
+
+test('no ofrece crear una cuenta', () => {
+  renderLoginPage()
+
+  expect(screen.queryByText(/crear cuenta/i)).not.toBeInTheDocument()
 })
 
 test('inicia sesión con correo y contraseña', async () => {
@@ -40,20 +43,6 @@ test('inicia sesión con correo y contraseña', async () => {
   await user.click(screen.getByRole('button', { name: /iniciar sesión/i }))
 
   expect(signIn).toHaveBeenCalledWith('coleccionista@ejemplo.cl', 'secreta123')
-  expect(signUp).not.toHaveBeenCalled()
-})
-
-test('el modo de creación de cuenta llama a signUp en vez de signIn', async () => {
-  const user = userEvent.setup()
-  renderLoginPage()
-
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-  await user.type(screen.getByLabelText(/correo/i), 'nueva@ejemplo.cl')
-  await user.type(screen.getByLabelText(/contraseña/i), 'secreta123')
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-
-  expect(signUp).toHaveBeenCalledWith('nueva@ejemplo.cl', 'secreta123')
-  expect(signIn).not.toHaveBeenCalled()
 })
 
 test('muestra un mensaje claro cuando las credenciales son incorrectas', async () => {
@@ -66,46 +55,6 @@ test('muestra un mensaje claro cuando las credenciales son incorrectas', async (
   await user.click(screen.getByRole('button', { name: /iniciar sesión/i }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent(/correo o contraseña incorrectos/i)
-})
-
-test('muestra un mensaje claro cuando el correo ya está registrado', async () => {
-  const user = userEvent.setup()
-  signUp.mockRejectedValueOnce({ name: 'AuthApiError', code: 'user_already_exists', status: 422 })
-  renderLoginPage()
-
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-  await user.type(screen.getByLabelText(/correo/i), 'coleccionista@ejemplo.cl')
-  await user.type(screen.getByLabelText(/contraseña/i), 'secreta123')
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-
-  expect(await screen.findByRole('alert')).toHaveTextContent(/ya existe una cuenta/i)
-})
-
-test('signUp sin sesión (confirmación de correo pendiente) muestra aviso explícito', async () => {
-  const user = userEvent.setup()
-  signUp.mockResolvedValueOnce({ needsEmailConfirmation: true })
-  renderLoginPage()
-
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-  await user.type(screen.getByLabelText(/correo/i), 'nueva@ejemplo.cl')
-  await user.type(screen.getByLabelText(/contraseña/i), 'secreta123')
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-
-  expect(await screen.findByRole('status')).toHaveTextContent(/confirma tu cuenta/i)
-})
-
-test('signUp con sesión activa (confirmación deshabilitada) no muestra el aviso de confirmación', async () => {
-  const user = userEvent.setup()
-  signUp.mockResolvedValueOnce({ needsEmailConfirmation: false })
-  renderLoginPage()
-
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-  await user.type(screen.getByLabelText(/correo/i), 'nueva@ejemplo.cl')
-  await user.type(screen.getByLabelText(/contraseña/i), 'secreta123')
-  await user.click(screen.getByRole('button', { name: /crear cuenta/i }))
-
-  expect(signUp).toHaveBeenCalledWith('nueva@ejemplo.cl', 'secreta123')
-  expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })
 
 test('muestra un mensaje claro cuando el correo no está confirmado al iniciar sesión', async () => {
